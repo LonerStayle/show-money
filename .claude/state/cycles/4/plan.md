@@ -17,7 +17,7 @@
 - 검증: AC-4.5
 - 의존: 없음 (DB 미접속)
 
-## S2 [ ] — `app/sources/_client.py` HTTP fetch 공통 추출 (A1 1/3)
+## S2 [x] — `app/sources/_client.py` HTTP fetch 공통 추출 (A1 1/3)
 
 - 생성: `app/sources/_client.py` — `async def http_get_json(url, params, *, client_timeout=10.0, total_timeout=15.0) -> dict` (httpx + asyncio.wait_for 이중 가드. DartAdapter 의 `_fetch_raw` 패턴 일반화)
 - 검증: AC-4.2 (1/3)
