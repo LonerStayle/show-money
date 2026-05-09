@@ -266,3 +266,5 @@
 - 2026-05-09T17:25:00Z [tick] phase=FIXING_QA step=E1_fix cycle=4 verdict=DONE files=app/stats.py(naive_datetime_UTC_가정),tests/test_cycle4_acceptance.py(test_streak_handles_naive_datetime) note=E2/R1_다음_tick
 - 2026-05-09T14:36:04Z [stop] verify-pending
 - 2026-05-09T17:30:00Z [tick] phase=FIXING_QA step=E2_fix cycle=4 verdict=DONE files=app/sources/dart_adapter.py(중복_return_items_제거) note=R1_다음_tick
+- 2026-05-09T14:36:32Z [stop] verify-pending
+- 2026-05-09T17:35:00Z [tick] phase=FIXING_QA step=R1_fix cycle=4 verdict=DONE files=app/sources/dart_adapter.py(import_asyncio+fetch()_wait_for_재도입),tests/test_cycle4_acceptance.py(test_dart_fetch_outer_wait_for_blocks_slow_fetch_raw) note=E1+E2+R1_모두_fix_다음_tick_QA_REVIEW_재진입
