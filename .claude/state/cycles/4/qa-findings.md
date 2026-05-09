@@ -63,3 +63,20 @@
 🟡 8건은 GAP_ANALYSIS / cycle 5+ 이월.
 
 UNKNOWN AC 2건 (AC-4.9, AC-4.10): 사용자 환경 의존 — CHECKLIST 단계 처리.
+
+---
+
+## QA Re-review (2 차) — 2026-05-09T17:40:00Z
+
+E1 + E2 + R1 fix 후 메인 재검수 (cycle 3 패턴 — 좁은 변경 범위 + 회귀 테스트 박힘).
+
+### Fix 검증
+- **E1 (commit `e3222f9`)**: `app/stats.py:_compute_streak_days` — naive datetime 에 `timezone.utc` 부여 후 astimezone(KST). 회귀 테스트 PASS → ✅
+- **E2 (commit `79aabce`)**: `app/sources/dart_adapter.py:_fetch_raw` — 중복 `return items` 1줄 제거 → ✅
+- **R1 (commit `ec9dc40`)**: `app/sources/dart_adapter.py:fetch()` — `asyncio.wait_for(self._fetch_raw(), timeout=TOTAL_TIMEOUT_SECONDS)` 재도입. 이중 timeout 가드 복원. 회귀 테스트 (sleep 100 → 즉시 []) PASS → ✅
+
+### gate-verify(QA→COUNCIL)
+
+🔴 0 / FAIL 0 / 🟡 잔여 8건 (cycle 5+ 이월)
+
+**verdict**: PASS → phase=REVIEW_COUNCIL 진입 가능
