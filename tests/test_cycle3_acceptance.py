@@ -379,3 +379,39 @@ def test_to_item_skips_invalid_rcept_no():
     # injection
     bad = _to_item({"corp_name": "X", "rcept_no": "abc&path=../etc"}, dt)
     assert bad is None
+
+
+# ---- C3 fix (cycle 3 Council): X-Request-ID 헤더 인젝션 방어 ---------------
+
+
+def test_request_id_rejects_injection_payload():
+    """C3 fix: X-Request-ID 헤더가 영숫자+하이픈 32자 정규식 통과 못하면 서버측 새 UUID 발급."""
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    client = TestClient(app)
+
+    # 정상 — uuid4().hex 형식 reuse
+    valid = "abcdef1234567890abcdef1234567890"  # 32 hex
+    r = client.get("/health", headers={"X-Request-ID": valid})
+    assert r.headers.get("X-Request-ID") == valid
+
+    # injection — 거부 + 새 UUID 발급
+    payloads = [
+        "<script>alert(1)</script>",
+        "evil; DROP TABLE events;",
+        "abc\r\nSet-Cookie: x=1",
+        "x" * 100,  # 32자 초과
+        "한글주입",
+        "",  # 빈 값
+    ]
+    for p in payloads:
+        r = client.get("/health", headers={"X-Request-ID": p})
+        echoed = r.headers.get("X-Request-ID", "")
+        assert echoed != p, f"injection payload reflected: {p!r} → {echoed!r}"
+        assert _REQUEST_ID_RE_FOR_TEST.fullmatch(echoed), f"server-issued ID malformed: {echoed!r}"
+
+
+import re as _re  # noqa: E402
+
+_REQUEST_ID_RE_FOR_TEST = _re.compile(r"^[A-Za-z0-9-]{1,32}$")
