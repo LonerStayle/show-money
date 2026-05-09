@@ -1,9 +1,9 @@
 # ralph status
 
 cycle: 4
-phase: CHECKLIST
-last_council: 2026-05-09T17:50:00Z PASS 3/3 (cycle 4, 메인 합성 — pm 전략+측정/dev 아키텍처/marketer 그로스 모두 PASS, 🟡 14 cycle 5+ 이월)
-last_gate_verify: 2026-05-09T18:00:00Z GAP→CHECKLIST PASS (cycle 4, critical gap 0, AC-4.9/4.10 사용자 환경 의존, STOP 6 중 4 PASS / 1 INFRA / 1 FAIL 카테고리)
+phase: CYCLE_DONE
+last_council: 2026-05-09T17:50:00Z PASS 3/3 (cycle 4)
+last_gate_verify: 2026-05-09T18:10:00Z CHECKLIST→CYCLE_DONE PASS (cycle 4, PASS 14 / USER_VERIFY 4 / PARTIAL 2 / DEFERRED 4 / FAIL 0)
 last_qa: 2026-05-09T17:40:00Z PASS (2차 재검수, AC PASS 8/UNKNOWN 2/FAIL 0)
 last_cycle_done: 2026-05-09T14:00:00Z cycle 3 closed CONTINUE → cycle 4 RESEARCH
 last_stop_check: 2026-05-09T14:00:00Z CONTINUE (cost 3/12, value cap 2/6 PASS — CHECKLIST+보안 / 1 INFRA / 3 FAIL — 카드/어댑터/e2e cycle 4 본질) cycle 4 진입
