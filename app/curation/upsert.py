@@ -74,7 +74,9 @@ async def upsert_items(items: list[NormalizedItem]) -> int:
             )
             existing_hashes: set[str] = {row[0] for row in rows}
 
-            # Step 4: Add only items whose (source_id, canonical_hash) is not in existing set
+            # Step 4: Add only items whose (source_id, canonical_hash) is not in existing set.
+            # H1 fix (cycle 3 QA): existing_hashes 가 batch 내 새로 추가된 hash 도 누적 — DB 에 없는 동일 hash 가
+            # 같은 입력 list 에 중복으로 들어와도 1회만 add 되도록 차단.
             for item, cta_url, canonical in group:
                 if canonical in existing_hashes:
                     continue
@@ -91,6 +93,7 @@ async def upsert_items(items: list[NormalizedItem]) -> int:
                     published_at=item.published_at,
                 )
                 session.add(row)
+                existing_hashes.add(canonical)
                 inserted += 1
 
         # Step 5: Single commit

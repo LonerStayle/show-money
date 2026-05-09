@@ -259,3 +259,41 @@ def test_rate_limit_429_after_60_per_minute():
     # First 60 should be 201/409/422/500 (not 429) — limiter allows first 60
     first_60 = statuses[:60]
     assert 429 not in first_60, f"unexpected 429 in first 60: indexes {[i for i,s in enumerate(first_60) if s==429]}"
+
+
+# ---- H1 fix (cycle 3 QA): batch 내 중복 hash dedup -------------------------
+
+
+@pytest.mark.asyncio
+async def test_upsert_dedup_within_batch():
+    """H1 fix: 같은 source_id + 동일 title/body 아이템 2개를 같은 list 로 호출해도 1회만 insert."""
+    from app.curation.upsert import upsert_items
+    from app.sources.base import NormalizedItem
+    from datetime import datetime, timezone
+
+    same = NormalizedItem(
+        source_id="dedup_test",
+        title="duplicate-in-batch",
+        body="same body",
+        category="investment",
+        impact_amount=None,
+        impact_unit="KRW",
+        cta_label="x",
+        cta_url="https://example.com/",
+        published_at=datetime.now(timezone.utc),
+    )
+    try:
+        inserted = await upsert_items([same, same, same])
+    except Exception as e:
+        if "could not connect" in str(e).lower() or "connection refused" in str(e).lower() or "nodename" in str(e).lower() or "gaierror" in str(e).lower():
+            pytest.skip(f"DB unavailable: {e}")
+        raise
+    assert inserted == 1, f"expected 1 (batch dedup), got {inserted}"
+
+    # cleanup
+    from app.db import SessionLocal
+    from app.models import CurationItem
+    from sqlalchemy import delete
+    async with SessionLocal() as s:
+        await s.execute(delete(CurationItem).where(CurationItem.source_id == "dedup_test"))
+        await s.commit()
