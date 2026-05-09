@@ -160,3 +160,50 @@ def test_normalize_builds_item_with_defaults():
     assert item.source_id == "x"
     assert item.impact_unit == "KRW"
     assert item.published_at is not None
+
+
+# ---- AC-4.2 회귀: 3-layer 사용 후 cycle 3 dart 테스트 호환 보존 ------------
+
+
+@pytest.mark.asyncio
+async def test_dart_adapter_uses_http_get_json(monkeypatch):
+    """S4 회귀: dart_adapter 의 _fetch_raw 가 _client.http_get_json 호출."""
+    from app.sources import dart_adapter as dart_mod
+    from app.sources.dart_adapter import DartAdapter
+
+    captured = {"calls": 0, "url": None, "params": None}
+
+    async def fake_get_json(url, params=None, **kwargs):
+        captured["calls"] += 1
+        captured["url"] = url
+        captured["params"] = params
+        return {
+            "status": "000",
+            "list": [
+                {
+                    "corp_name": "X",
+                    "rcept_no": "20260509000001",
+                    "rcept_dt": "20260509",
+                    "pblntf_detail_ty": "A001",
+                }
+            ],
+        }
+
+    monkeypatch.setattr(dart_mod, "http_get_json", fake_get_json)
+    items = await DartAdapter(api_key="dummy").fetch()
+    assert captured["calls"] == 1
+    assert "list.json" in captured["url"]
+    assert captured["params"]["crtfc_key"] == "dummy"
+    assert len(items) == 1
+    assert items[0].source_id == "dart"
+
+
+@pytest.mark.asyncio
+async def test_dart_adapter_external_contract_preserved():
+    """S4 회귀: BaseSourceAdapter 외부 계약 (source_id + async fetch) 보존."""
+    from app.sources.dart_adapter import DartAdapter
+
+    a = DartAdapter(api_key=None)
+    assert a.source_id == "dart"
+    items = await a.fetch()  # api_key None → silent skip + []
+    assert items == []

@@ -30,7 +30,7 @@
 - 검증: AC-4.2 (2/3, 3/3)
 - 의존: S2
 
-## S4 [ ] — `app/sources/dart_adapter.py` refactor → 3-layer 사용
+## S4 [x] — `app/sources/dart_adapter.py` refactor → 3-layer 사용
 
 - 수정: `app/sources/dart_adapter.py` — `_fetch_raw` 를 `_client.http_get_json` 호출, `_filter.whitelist_filter` 로 교체, `_normalize.to_normalized_item` 사용. `BaseSourceAdapter` 외부 계약 (`source_id="dart"`, `async fetch()`) 보존
 - 검증: cycle 3 의 `test_dart_adapter_*` 3 테스트 회귀 통과

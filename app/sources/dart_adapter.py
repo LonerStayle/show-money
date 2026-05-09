@@ -12,7 +12,6 @@ QA 가드 (council ideas Q1-Q3):
 - Q2 schema 변경 silent drop 방어 — 필수 필드 누락 시 skip + ERROR 로깅
 - Q3 rate limit / API 키 미설정 시 silent skip
 """
-import asyncio
 import logging
 import re
 from dataclasses import dataclass
@@ -20,8 +19,8 @@ from datetime import datetime, timezone
 from typing import Any
 from urllib.parse import quote
 
-import httpx
-
+from app.sources._client import http_get_json
+from app.sources._filter import whitelist_filter
 from app.sources.base import NormalizedItem, SourceAdapter
 
 log = logging.getLogger("dart_adapter")
@@ -144,23 +143,26 @@ class DartAdapter(SourceAdapter):
             log.warning("DART_API_KEY 미설정 — adapter skip")
             return []
 
+        # cycle 4 A1: HTTP 호출은 _fetch_raw 위임 (cycle 3 회귀 테스트가 _fetch_raw
+        # 를 monkeypatch 하므로 method 보존). 그 외 timeout/error 흡수는
+        # _fetch_raw 내부의 http_get_json 이 담당.
         try:
-            raw_items = await asyncio.wait_for(
-                self._fetch_raw(), timeout=TOTAL_TIMEOUT_SECONDS
-            )
-        except asyncio.TimeoutError:
-            log.exception("DART fetch outer timeout (%ds)", TOTAL_TIMEOUT_SECONDS)
-            return []
+            raw_items = await self._fetch_raw()
         except Exception:
-            log.exception("DART fetch failed")
+            log.exception("DART fetch failed (raw)")
             return []
 
+        # cycle 4 A1: pblntf_detail_ty / pblntf_ty 화이트리스트 = _filter.whitelist_filter 위임.
+        matches = whitelist_filter(
+            raw_items,
+            key_fn=lambda r: str(r.get("pblntf_detail_ty") or r.get("pblntf_ty") or "") or None,
+            allowed_codes=_WHITELIST_CODES,
+            max_items=MAX_ITEMS_PER_RUN,
+        )
+
         out: list[NormalizedItem] = []
-        for raw in raw_items[:MAX_ITEMS_PER_RUN]:
-            code = str(raw.get("pblntf_detail_ty") or raw.get("pblntf_ty") or "")
-            dart_type = _WHITELIST_CODES.get(code)
-            if dart_type is None:
-                continue
+        for raw, code in matches:
+            dart_type = _WHITELIST_CODES[code]
             item = _to_item(raw, dart_type)
             if item is not None:
                 out.append(item)
@@ -168,18 +170,21 @@ class DartAdapter(SourceAdapter):
         return out
 
     async def _fetch_raw(self) -> list[dict[str, Any]]:
-        async with httpx.AsyncClient(timeout=HTTP_TIMEOUT_SECONDS) as client:
-            resp = await client.get(
-                DART_LIST_URL,
-                params={
-                    "crtfc_key": self.api_key,
-                    "page_count": str(MAX_ITEMS_PER_RUN),
-                    "sort": "date",
-                    "sort_mth": "desc",
-                },
-            )
-            resp.raise_for_status()
-            data = resp.json()
+        """cycle 4 A1: HTTP 호출은 _client.http_get_json 위임. method 자체는
+        cycle 3 회귀 테스트의 monkeypatch 호환을 위해 유지.
+        """
+        data = await http_get_json(
+            DART_LIST_URL,
+            params={
+                "crtfc_key": self.api_key,
+                "page_count": str(MAX_ITEMS_PER_RUN),
+                "sort": "date",
+                "sort_mth": "desc",
+            },
+            source_id=self.source_id,
+            client_timeout=HTTP_TIMEOUT_SECONDS,
+            total_timeout=TOTAL_TIMEOUT_SECONDS,
+        )
         if data.get("status") not in ("000", None):
             log.error("DART API error: status=%s message=%s", data.get("status"), data.get("message"))
             return []
@@ -187,4 +192,5 @@ class DartAdapter(SourceAdapter):
         if not isinstance(items, list):
             log.error("DART response 'list' field is not a list: %r", type(items))
             return []
+        return items
         return items
