@@ -1,9 +1,10 @@
 # ralph status
 
 cycle: 3
-phase: CYCLE_DONE
+phase: NOT_STARTED
 last_council: 2026-05-09T13:35:00Z PASS 3/3 (cycle 3, 2차 재검수 — C1/C2/C3 fix 검증 완료, V1-V8 cycle 4 이월 합의)
 last_gate_verify: 2026-05-09T13:55:00Z CHECKLIST→CYCLE_DONE PASS (cycle 3, PASS 13 / USER_VERIFY 4 / PARTIAL 2 / DEFERRED 4 / FAIL 0)
+last_stop_check: 2026-05-09T14:00:00Z CONTINUE (cost 3/12, value cap 2/6 PASS — CHECKLIST+보안 / 1 INFRA / 3 FAIL — 카드/어댑터/e2e cycle 4 본질) cycle 4 진입
 last_stop_check: 2026-05-09T07:54:00Z CONTINUE (cost 2/12)
 last_stop_check: 2026-05-09T07:30:00Z CONTINUE (cost 1/12, value cap 0/4, no /ralph-stop)
 last_qa: 2026-05-09T12:35:00Z PASS (2차 재검수, H1/H2 fix 검증 + AC 재채점)
