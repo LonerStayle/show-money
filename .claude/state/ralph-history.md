@@ -308,3 +308,5 @@
 - 2026-05-09T19:25:00Z [tick] phase=IMPLEMENT step=S6 cycle=5 verdict=DONE files=web/src/hooks/useStats.ts(5분_polling),web/src/components/StreakBadge.tsx(streak≥3),web/src/components/StreakBadge.module.css,tests/test_cycle5_acceptance.py(test_streak_badge_files_present) next=S7_ko.ts+App.tsx
 - 2026-05-09T15:34:17Z [stop] verify-pending
 - 2026-05-09T19:35:00Z [tick] phase=IMPLEMENT step=S7 cycle=5 verdict=DONE files=web/src/copy/ko.ts(STREAK_BADGE+3_카테고리),web/src/App.tsx(StreakBadge_헤더_마운트),tests/test_cycle5_acceptance.py(3_tests) note=V3_completed next=S8_acceptance_+_회귀
+- 2026-05-09T15:35:43Z [stop] verify-pending
+- 2026-05-09T19:45:00Z [tick] phase=IMPLEMENT step=S8 cycle=5 verdict=DONE files=tests/test_cycle5_acceptance.py(2_신규_AC-5.6_5_카테고리+AC-5.8_collect) note=plan_S1-S8_모두_[x]_다음_tick_QA_REVIEW
