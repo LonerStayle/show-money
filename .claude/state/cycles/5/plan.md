@@ -17,7 +17,7 @@
 - 검증: AC-5.2/5.3 fixture 기반
 - 의존: 없음
 
-## S2 [ ] — feedparser 의존성 + uv.lock + .env.example
+## S2 [x] — feedparser 의존성 + uv.lock + .env.example
 
 - 수정: `pyproject.toml` — `"feedparser>=6.0"` dependencies 에 추가
 - 실행: `uv lock` → `uv.lock` 갱신
