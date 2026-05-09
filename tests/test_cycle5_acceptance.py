@@ -99,3 +99,21 @@ async def test_rss_adapter_nts_fixture_tax_saving(monkeypatch):
     assert len(items) == 5
     assert all(i.source_id == "rss_nts" for i in items)
     assert all(i.category == "tax_saving" for i in items)
+
+
+# ---- AC-5.5: scheduler RssAdapter 합류 -------------------------------------
+
+
+def test_scheduler_includes_rss_when_feeds_set(monkeypatch):
+    from app import scheduler as sched_mod
+    from app.config import Settings
+
+    monkeypatch.setenv("RSS_FEEDS", "https://x.com/rss|economy|x")
+    monkeypatch.setenv("DART_API_KEY", "")
+    monkeypatch.setenv("GOV24_API_KEY", "")
+    fresh = Settings()
+    monkeypatch.setattr(sched_mod, "settings", fresh)
+    adapters = sched_mod._build_default_adapters()
+    source_ids = {a.source_id for a in adapters}
+    assert "rss" in source_ids
+    assert "seed" in source_ids

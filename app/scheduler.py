@@ -26,6 +26,7 @@ from app.models import Event
 from app.sources.base import SourceAdapter
 from app.sources.dart_adapter import DartAdapter
 from app.sources.gov24_adapter import Gov24Adapter
+from app.sources.rss_adapter import RssAdapter, parse_rss_feeds
 from app.sources.seed_adapter import SeedAdapter
 
 log = logging.getLogger("scheduler")
@@ -39,6 +40,9 @@ def _build_default_adapters() -> list[SourceAdapter]:
         adapters.append(DartAdapter(api_key=settings.dart_api_key))
     if settings.gov24_api_key:
         adapters.append(Gov24Adapter(api_key=settings.gov24_api_key))
+    rss_feeds = parse_rss_feeds(settings.rss_feeds)
+    if rss_feeds:
+        adapters.append(RssAdapter(feeds=rss_feeds))
     return adapters
 
 
