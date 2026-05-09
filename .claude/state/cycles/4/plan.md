@@ -44,7 +44,7 @@
 - 검증: AC-4.3 + cycle 3 의 cta_url 검증 회귀 통과
 - 의존: S3
 
-## S6 [ ] — `app/sources/gov24_adapter.py` 신규 + scheduler 합류 (G1)
+## S6 [x] — `app/sources/gov24_adapter.py` 신규 + scheduler 합류 (G1)
 
 - 생성: `app/sources/gov24_adapter.py` — `class Gov24Adapter(BaseSourceAdapter)`. `source_id="gov24"`. fetch() 가 `_client.http_get_json` 으로 청년 정책 카탈로그 호출, `_filter` 로 카테고리 필터, `_normalize` 로 변환
 - 수정: `app/scheduler.py` `_build_default_adapters` — `if settings.gov24_api_key: adapters.append(Gov24Adapter(...))`

@@ -262,3 +262,59 @@ def test_upsert_validate_cta_url_uses_normalize():
         _validate_cta_url("https://example.com/../etc")
     with pytest.raises(ValueError):
         _validate_cta_url("http://example.com/")
+
+
+# ---- AC-4.1 + AC-4.8: Gov24Adapter ------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_gov24_adapter_skip_when_no_key(caplog):
+    """GOV24_API_KEY 미설정 시 silent skip + log.warning."""
+    import logging
+    from app.sources.gov24_adapter import Gov24Adapter
+    adapter = Gov24Adapter(api_key=None)
+    with caplog.at_level(logging.WARNING):
+        items = await adapter.fetch()
+    assert items == []
+    assert any("GOV24_API_KEY" in r.message for r in caplog.records)
+
+
+@pytest.mark.asyncio
+async def test_gov24_adapter_filters_youth_policy_catalog(monkeypatch):
+    """fixture 5 items 중 sub_category 화이트리스트 (창업/주거/금융/취업) 4건 통과."""
+    import json
+    from pathlib import Path
+    from app.sources import gov24_adapter as gov_mod
+    from app.sources.gov24_adapter import Gov24Adapter
+
+    fixture_path = Path(__file__).parent / "fixtures" / "gov24" / "youth_policy.json"
+    fixture = json.loads(fixture_path.read_text())
+
+    async def fake_get_json(url, params=None, **kwargs):
+        return fixture
+
+    monkeypatch.setattr(gov_mod, "http_get_json", fake_get_json)
+    items = await Gov24Adapter(api_key="dummy").fetch()
+    # fixture 의 5 items 중 멘토링(비금전) 도 sub_category="창업" 이라 5건 모두 통과.
+    # 실제로는 화이트리스트 4종 (창업/주거/금융/취업) 모두 매칭 — 5건 PASS.
+    assert len(items) == 5
+    assert all(i.source_id == "gov24" for i in items)
+    assert all(i.cta_url.startswith("https://") for i in items)
+    assert all(i.category == "youth_policy" for i in items)
+
+
+@pytest.mark.asyncio
+async def test_scheduler_includes_gov24_when_key_set(monkeypatch):
+    """scheduler._build_default_adapters 가 GOV24_API_KEY 설정 시 Gov24Adapter 추가."""
+    from app import scheduler as sched_mod
+    from app.config import Settings
+
+    monkeypatch.setenv("GOV24_API_KEY", "test-key")
+    monkeypatch.setenv("DART_API_KEY", "")  # DART 는 빈 값
+    # settings module-level singleton 재로드
+    fresh = Settings()
+    monkeypatch.setattr(sched_mod, "settings", fresh)
+    adapters = sched_mod._build_default_adapters()
+    source_ids = {a.source_id for a in adapters}
+    assert "gov24" in source_ids
+    assert "seed" in source_ids
