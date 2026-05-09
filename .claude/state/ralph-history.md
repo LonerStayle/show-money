@@ -270,3 +270,5 @@
 - 2026-05-09T17:35:00Z [tick] phase=FIXING_QA step=R1_fix cycle=4 verdict=DONE files=app/sources/dart_adapter.py(import_asyncio+fetch()_wait_for_재도입),tests/test_cycle4_acceptance.py(test_dart_fetch_outer_wait_for_blocks_slow_fetch_raw) note=E1+E2+R1_모두_fix_다음_tick_QA_REVIEW_재진입
 - 2026-05-09T14:37:42Z [stop] verify-pending
 - 2026-05-09T17:40:00Z [tick] phase=FIXING_QA→QA_REVIEW→REVIEW_COUNCIL cycle=4 verdict=GATE_PASS step=qa_re-review qa_findings_2nd=cycles/4/qa-findings.md note=E1+E2+R1_fix_메인_spot-check_완료 next=review-council
+- 2026-05-09T14:39:03Z [stop] verify-pending
+- 2026-05-09T17:50:00Z [tick] phase=REVIEW_COUNCIL→GAP_ANALYSIS cycle=4 verdict=GATE_PASS step=review-council council=cycles/4/council-feedback.md verdict_each=PASS_3/3(pm-strategic+dev-architect+marketer-growth_메인합성) yellow_pending=14_cycle5_이월 next=gap-analysis
