@@ -193,4 +193,3 @@ class DartAdapter(SourceAdapter):
             log.error("DART response 'list' field is not a list: %r", type(items))
             return []
         return items
-        return items
