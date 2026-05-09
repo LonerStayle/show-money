@@ -23,7 +23,7 @@
 - 검증: AC-4.2 (1/3)
 - 의존: S1
 
-## S3 [ ] — `app/sources/_filter.py` + `_normalize.py` 추출 (A1 2/3, 3/3)
+## S3 [x] — `app/sources/_filter.py` + `_normalize.py` 추출 (A1 2/3, 3/3)
 
 - 생성: `app/sources/_filter.py` — `whitelist_filter(raw_list, key_fn, allowed_codes) -> list` 일반화
 - 생성: `app/sources/_normalize.py` — `to_normalized_item(raw, **fields) -> NormalizedItem | None` 헬퍼

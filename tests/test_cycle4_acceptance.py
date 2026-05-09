@@ -82,3 +82,81 @@ async def test_client_returns_dict_on_success(monkeypatch):
 
     result = await _client.http_get_json("https://example.com/x", source_id="test")
     assert result == {"status": "000", "list": [{"a": 1}]}
+
+
+# ---- AC-4.2 (2/3, 3/3): _filter + _normalize 추출 검증 ---------------------
+
+
+def test_filter_whitelist_drops_unknown_codes():
+    """whitelist_filter 가 allowed_codes 외는 drop, 매칭은 (raw, code) tuple 반환."""
+    from app.sources._filter import whitelist_filter
+
+    raw_list = [
+        {"type": "A001", "name": "x"},
+        {"type": "B999", "name": "y"},  # drop
+        {"type": "A002", "name": "z"},
+        {"type": None, "name": "n"},    # drop (falsy code)
+    ]
+    out = whitelist_filter(
+        raw_list,
+        key_fn=lambda r: r.get("type"),
+        allowed_codes={"A001": "first", "A002": "second"},
+    )
+    assert len(out) == 2
+    assert out[0][0]["name"] == "x" and out[0][1] == "A001"
+    assert out[1][0]["name"] == "z" and out[1][1] == "A002"
+
+
+def test_filter_max_items_caps():
+    """max_items 가 매칭 개수 cap."""
+    from app.sources._filter import whitelist_filter
+    raw_list = [{"t": "A"} for _ in range(10)]
+    out = whitelist_filter(
+        raw_list,
+        key_fn=lambda r: r.get("t"),
+        allowed_codes={"A"},
+        max_items=3,
+    )
+    assert len(out) == 3
+
+
+def test_normalize_rejects_missing_cta_url():
+    from app.sources._normalize import to_normalized_item
+    out = to_normalized_item(
+        source_id="x",
+        title="t",
+        body="b",
+        category="investment",
+        cta_label="x",
+        cta_url=None,
+    )
+    assert out is None
+
+
+def test_normalize_rejects_empty_title_body():
+    from app.sources._normalize import to_normalized_item
+    out = to_normalized_item(
+        source_id="x",
+        title="",
+        body="b",
+        category="investment",
+        cta_label="x",
+        cta_url="https://example.com/",
+    )
+    assert out is None
+
+
+def test_normalize_builds_item_with_defaults():
+    from app.sources._normalize import to_normalized_item
+    item = to_normalized_item(
+        source_id="x",
+        title="t",
+        body="b",
+        category="investment",
+        cta_label="cta",
+        cta_url="https://example.com/",
+    )
+    assert item is not None
+    assert item.source_id == "x"
+    assert item.impact_unit == "KRW"
+    assert item.published_at is not None
