@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>국세청 새소식 — 절세 가이드</title>
+    <link>https://nts.go.kr</link>
+    <description>절세 정보 + 세금 신고/납부 가이드</description>
+    <language>ko-kr</language>
+    <item>
+      <title>2026년 종합소득세 신고 — 5월 31일까지 (홈택스 간편신고 가이드)</title>
+      <link>https://nts.go.kr/news/news_view.asp?202605-101</link>
+      <pubDate>Thu, 09 May 2026 09:00:00 +0900</pubDate>
+      <description>2026년 종합소득세 신고기한 5월 31일. 근로자 + 프리랜서 + 사업자 모두 해당. 홈택스 간편 신고 5단계.</description>
+      <guid isPermaLink="false">nts-jongso-2026</guid>
+    </item>
+    <item>
+      <title>연말정산 추가 환급 — 카드 사용액 추가 공제 한도 50만원 상향</title>
+      <link>https://nts.go.kr/news/news_view.asp?202605-102</link>
+      <pubDate>Thu, 09 May 2026 09:30:00 +0900</pubDate>
+      <description>2026년 연말정산 시 신용카드 + 현금영수증 사용액 공제 한도 50만원 상향. 연봉 7000만원 이하 적용.</description>
+      <guid isPermaLink="false">nts-card-deduction-2026</guid>
+    </item>
+    <item>
+      <title>주택 양도소득세 — 1세대 1주택 비과세 요건 완화</title>
+      <link>https://nts.go.kr/news/news_view.asp?202605-103</link>
+      <pubDate>Thu, 09 May 2026 10:00:00 +0900</pubDate>
+      <description>1세대 1주택 보유 2년 → 1년 6개월로 단축 (수도권 외 지역). 갈아타기 부담 완화.</description>
+      <guid isPermaLink="false">nts-housing-tax-2026</guid>
+    </item>
+    <item>
+      <title>중소기업 청년 소득세 감면 — 5년간 90% 감면 (만 34세 이하)</title>
+      <link>https://nts.go.kr/news/news_view.asp?202605-104</link>
+      <pubDate>Thu, 09 May 2026 10:30:00 +0900</pubDate>
+      <description>중소기업 취업 청년 (만 34세 이하) 5년간 근로소득세 90% 감면. 신청은 회사 인사팀 통해 가능.</description>
+      <guid isPermaLink="false">nts-youth-tax-2026</guid>
+    </item>
+    <item>
+      <title>ISA 계좌 비과세 한도 확대 — 연 2000만원 → 4000만원</title>
+      <link>https://nts.go.kr/news/news_view.asp?202605-105</link>
+      <pubDate>Thu, 09 May 2026 11:00:00 +0900</pubDate>
+      <description>2026년부터 ISA(개인종합자산관리계좌) 납입 한도 연 4000만원 + 비과세 한도 200만원 → 500만원.</description>
+      <guid isPermaLink="false">nts-isa-2026</guid>
+    </item>
+  </channel>
+</rss>

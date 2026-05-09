@@ -10,7 +10,7 @@
 
 ---
 
-## S1 [ ] — RSS fixtures 신규 (a3 패턴)
+## S1 [x] — RSS fixtures 신규 (a3 패턴)
 
 - 생성: `tests/fixtures/rss/kosis.xml` — 통계청 RSS 5+ entries (item title/link/pubDate/description)
 - 생성: `tests/fixtures/rss/nts.xml` — 국세청 RSS 5+ entries
