@@ -209,3 +209,5 @@
 - 2026-05-09T12:50:00Z [tick] phase=REVIEW_COUNCIL→FIXING_COUNCIL cycle=3 verdict=GATE_FAIL personas=pm-metrics+dev-security+marketer-conversion verdict_each=REVISE_3/3 council_feedback=cycles/3/council-feedback.md critical_3=C1_cta_label_landing_불일치+C2_rcept_no_url_미인코딩+C3_x-request-id_헤더_검증 yellow_8=cycle_4_이월(uv.lock+X-Forwarded-For+streak+stats+UX+증거+anon오염+QA잔여) next_action=C1_fix_seeds/hello_curation.json
 - 2026-05-09T11:20:09Z [stop] verify-pending
 - 2026-05-09T13:00:00Z [tick] phase=FIXING_COUNCIL step=C1_fix cycle=3 verdict=DONE files=seeds/hello_curation.json(cta_label "지금 신청하기 →" → "정보 확인하기 →") commit=pending note=C2/C3 다음 tick
+- 2026-05-09T11:21:34Z [stop] verify-pending
+- 2026-05-09T13:10:00Z [tick] phase=FIXING_COUNCIL step=C2_fix cycle=3 verdict=DONE files=app/sources/dart_adapter.py(_RCEPT_NO_RE 14자리 숫자 정규식 + urllib.parse.quote 이중 가드 + _to_item skip on invalid),tests/test_cycle3_acceptance.py(test_doc_url_rejects_path_injection + test_to_item_skips_invalid_rcept_no) note=C3 다음 tick
