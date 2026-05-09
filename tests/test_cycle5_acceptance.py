@@ -175,3 +175,116 @@ def test_app_tsx_mounts_streak_badge():
     app = (repo_root / "web/src/App.tsx").read_text()
     assert "import { StreakBadge }" in app
     assert "<StreakBadge />" in app
+
+
+# ---- AC-5.6: 5 카테고리 통합 (Gov24 + DART + RSS) -------------------------
+
+
+@pytest.mark.asyncio
+async def test_feed_5_categories_with_fixtures(monkeypatch):
+    """AC-5.6: DART (investment) + Gov24 (youth_policy) + RSS (economy + tax_saving)
+    + seed (government_grant) = 5 카테고리 모두 DB 적재 → /api/feed 가 5 카테고리 카드 노출.
+    """
+    try:
+        from sqlalchemy import select, delete
+        from app.db import SessionLocal
+        from app.models import CurationItem
+        from app.scheduler import run_daily_jobs
+        from app.sources.dart_adapter import DartAdapter
+        from app.sources.gov24_adapter import Gov24Adapter
+        from app.sources.rss_adapter import RssAdapter, RssFeed
+        from app.sources.seed_adapter import SeedAdapter
+        from app.sources import dart_adapter as dart_mod
+        from app.sources import gov24_adapter as gov_mod
+        from app.sources import rss_adapter as rss_mod
+    except ImportError as e:
+        pytest.skip(f"deps missing: {e}")
+
+    # mock dart
+    async def fake_dart_get_json(url, params=None, **kwargs):
+        return {"status": "000", "list": [
+            {"corp_name": f"X{i}", "rcept_no": f"2026050900{i:04d}",
+             "rcept_dt": "20260509", "pblntf_detail_ty": "A001"}
+            for i in range(3)
+        ]}
+
+    # mock gov24
+    async def fake_gov_get_json(url, params=None, **kwargs):
+        return {"data": [
+            {"policy_id": f"R{i}", "policy_name": f"청년 {i}", "category": "youth_policy",
+             "sub_category": "창업", "support_amount_krw": 1000000,
+             "deadline": "2026-12-31", "summary": f"청년 {i} 요약",
+             "apply_url": f"https://gov.kr/{i}", "issuer": "X", "trust_level": "official"}
+            for i in range(3)
+        ]}
+
+    # mock RSS — feedparser parse fixtures (kosis + nts)
+    from pathlib import Path
+    fp_kosis = __import__("feedparser").parse(str(Path(__file__).parent / "fixtures/rss/kosis.xml"))
+    fp_nts = __import__("feedparser").parse(str(Path(__file__).parent / "fixtures/rss/nts.xml"))
+
+    def fake_rss_fetch(url):
+        if "kostat" in url or "kosis" in url:
+            return list(fp_kosis.entries)
+        return list(fp_nts.entries)
+
+    monkeypatch.setattr(dart_mod, "http_get_json", fake_dart_get_json)
+    monkeypatch.setattr(gov_mod, "http_get_json", fake_gov_get_json)
+    monkeypatch.setattr(rss_mod, "_fetch_entries", fake_rss_fetch)
+
+    try:
+        async with SessionLocal() as s:
+            await s.execute(delete(CurationItem).where(
+                CurationItem.source_id.in_(["dart", "gov24", "rss_kosis", "rss_nts"])
+            ))
+            await s.commit()
+
+        await run_daily_jobs(adapters=[
+            SeedAdapter(),
+            DartAdapter(api_key="dummy"),
+            Gov24Adapter(api_key="dummy"),
+            RssAdapter(feeds=[
+                RssFeed("https://kostat.go.kr/rss", "economy", "kosis"),
+                RssFeed("https://nts.go.kr/rss", "tax_saving", "nts"),
+            ]),
+        ])
+
+        async with SessionLocal() as s:
+            rows = (await s.execute(
+                select(CurationItem.category).distinct()
+            )).all()
+        categories = {r[0] for r in rows}
+    except Exception as e:
+        if any(p in str(e).lower() for p in ("could not connect", "connection refused", "nodename", "gaierror")):
+            pytest.skip(f"DB unavailable: {e}")
+        raise
+
+    expected = {"government_grant", "investment", "youth_policy", "economy", "tax_saving"}
+    assert expected.issubset(categories), f"missing categories: {expected - categories}, got {categories}"
+
+
+# ---- AC-5.8: cycle 1+2+3+4+5 회귀 collect -----------------------------------
+
+
+def test_cycle1_2_3_4_5_collect_no_import_error():
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    repo_root = Path(__file__).parent.parent
+    targets = [
+        "tests/test_acceptance.py",
+        "tests/test_cycle2_acceptance.py",
+        "tests/test_cycle3_acceptance.py",
+        "tests/test_cycle4_acceptance.py",
+        "tests/test_cycle5_acceptance.py",
+        "tests/test_e2e_scenario.py",
+    ]
+    result = subprocess.run(
+        [sys.executable, "-m", "pytest", "--collect-only", "-q"] + targets,
+        cwd=repo_root,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert "ERROR" not in result.stdout, f"collection errors:\n{result.stdout[-2000:]}"

@@ -65,7 +65,7 @@
 - 검증: AC-5.7 완료
 - 의존: S6
 
-## S8 [ ] — tests/test_cycle5_acceptance.py + 회귀 (AC-5.6, 5.8)
+## S8 [x] — tests/test_cycle5_acceptance.py + 회귀 (AC-5.6, 5.8)
 
 - 생성: `tests/test_cycle5_acceptance.py`:
   - `test_rss_adapter_skip_when_no_feeds` (AC-5.1)
