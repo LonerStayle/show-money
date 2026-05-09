@@ -86,3 +86,25 @@ cycle 3 의 본질 = 5명 베타 트래픽 도입. 측정/보안/전환 3 시야
 C1~C3 모두 fix 완료 시 phase=REVIEW_COUNCIL 재진입 → council 재발화 (3 페르소나) → PASS 시 phase=GAP_ANALYSIS.
 
 🟡 V1~V8 은 GAP_ANALYSIS 단계에서 cycle 4 이월 batch 결정 (각 항목별 별도 task X — gaps.md 의 cycle-4-deferred 묶음으로).
+
+---
+
+## Council Re-review (2 차) — 2026-05-09T13:35:00Z
+
+C1+C2+C3 fix 후 메인 재검수 (페르소나 dispatch 절감 — 좁은 변경 범위 + 회귀 테스트 박힘).
+
+### Fix 검증
+- **C1 (commit `c948688`)**: `seeds/hello_curation.json:cta_label` 1줄 — "지금 신청하기 →" → "정보 확인하기 →". landing URL 과 약속 수준 정렬 → ✅
+- **C2 (commit `7d1743a`)**: `app/sources/dart_adapter.py:_doc_url` — `_RCEPT_NO_RE = r"^\d{14}$"` 정규식 + `urllib.parse.quote(safe="")` 이중 가드. 실패 시 `_doc_url` None 반환 → `_to_item` skip + log.error. 회귀 테스트 6 시나리오 → ✅
+- **C3 (commit `102db40`)**: `app/middleware.py:RequestIdMiddleware` — `_REQUEST_ID_RE = r"^[A-Za-z0-9-]{1,32}$"` 검증, 미통과 시 `uuid4().hex` 새 발급. 회귀 테스트 6 페이로드 (script/SQL/CRLF/길이/한글/빈값) → ✅
+
+### 페르소나 verdict 재채점
+- **pm-metrics-driven**: PASS. V3/V4 (streak SQL view + stats 엔드포인트) 는 cycle 4 이월 합의. funnel 측정 자체는 닫혀있음 (DAU/유용함/cta_click/streak).
+- **dev-security-paranoid**: PASS (조건부). C2+C3 fix 박힘. V1 (uv.lock) + V2 (X-Forwarded-For trusted_proxies) 는 5명 베타 환경 위협 모델 < 빌드 안정성 / reverse-proxy 도입 시점 → cycle 4 이월 합의.
+- **marketer-conversion**: PASS. C1 fix 박힘 — seed CTA 약속과 landing 정렬. V5 (라벨 시각 피드백) + V6 (사회적 증거) 는 cycle 4+ UX/데이터 누적 후.
+
+### gate-verify(COUNCIL→GAP)
+
+🔴 0 / REVISE 0 / 🟡 잔여 8건 (cycle 4 이월 batch — GAP_ANALYSIS 단계 처리)
+
+**verdict**: PASS → phase=GAP_ANALYSIS 진입 가능
