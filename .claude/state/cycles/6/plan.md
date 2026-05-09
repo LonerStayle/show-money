@@ -11,7 +11,7 @@
 - 검증: cycle 1 의 seed_adapter 가 동일 schema (NormalizedItem) 처리. 코드 변경 0.
 - 의존: 없음
 
-## S2 [ ] — tests/test_cycle6_acceptance.py 신규 (AC-6.2 + AC-6.3)
+## S2 [x] — tests/test_cycle6_acceptance.py 신규 (AC-6.2 + AC-6.3)
 
 - 생성: `tests/test_cycle6_acceptance.py`:
   - `test_seed_government_grant_geq_3` — JSON 파싱 후 `category=government_grant` 카드 ≥3 검증
