@@ -496,3 +496,26 @@ def test_cycle1_2_3_4_test_collection_no_import_error():
     assert result.returncode == 0 or "error" not in result.stderr.lower(), (
         f"pytest collection failed:\n{result.stdout[-1000:]}\n{result.stderr[-500:]}"
     )
+
+
+# ---- E1 fix: streak naive datetime → UTC 가정 -------------------------------
+
+
+@pytest.mark.asyncio
+async def test_streak_handles_naive_datetime():
+    """E1 fix: SQLAlchemy 가 naive datetime 반환해도 UTC 로 가정 — TZ 의존 차단."""
+    from datetime import datetime
+    from app.stats import _compute_streak_days
+
+    class _StubSession:
+        async def execute(self, stmt):
+            naive_today = datetime.utcnow().replace(hour=12, minute=0, second=0, microsecond=0)
+
+            class _Result:
+                def all(self):
+                    return [(naive_today,)]
+
+            return _Result()
+
+    streak = await _compute_streak_days(_StubSession())
+    assert streak == 1

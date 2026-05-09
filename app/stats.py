@@ -115,7 +115,11 @@ async def _compute_streak_days(session) -> int:
 
     days_with_publish: set = set()
     for (occurred,) in rows:
-        # KST 일자로 변환 후 set 에 추가
+        # cycle 4 QA E1 fix: SQLAlchemy 가 'TIMESTAMP WITHOUT TIME ZONE' 컬럼에서 naive
+        # datetime 반환 시 astimezone() 가 시스템 TZ 를 UTC 로 잘못 해석. 컨테이너 TZ
+        # 비-UTC 환경에서 streak ±9시간 오류 발생 — naive 값은 UTC 로 명시적 가정.
+        if occurred.tzinfo is None:
+            occurred = occurred.replace(tzinfo=timezone.utc)
         occurred_kst = occurred.astimezone(KST).date()
         days_with_publish.add(occurred_kst)
 
