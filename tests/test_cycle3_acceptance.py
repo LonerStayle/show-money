@@ -297,3 +297,52 @@ async def test_upsert_dedup_within_batch():
     async with SessionLocal() as s:
         await s.execute(delete(CurationItem).where(CurationItem.source_id == "dedup_test"))
         await s.commit()
+
+
+# ---- H2 fix (cycle 3 QA): published emit 우선 + fetch_empty best-effort -----
+
+
+@pytest.mark.asyncio
+async def test_published_emitted_before_fetch_empty():
+    """H2 fix: items_count==0 이어도 published(success=true) 가 fetch_empty 보다 먼저 emit.
+
+    재현 검증 — 두 이벤트가 같은 run_daily_jobs 호출 안에서 emit 될 때
+    published 의 occurred_at 이 fetch_empty 보다 같거나 앞서야 한다 (catch-up 가드 신뢰성).
+    """
+    try:
+        from app.scheduler import run_daily_jobs
+        from app.sources.base import SourceAdapter, NormalizedItem
+        from app.models import Event
+        from app.db import SessionLocal
+        from sqlalchemy import select, delete
+    except ImportError as e:
+        pytest.skip(f"deps missing: {e}")
+
+    class EmptyAdapter(SourceAdapter):
+        source_id = "h2_test"
+        async def fetch(self) -> list[NormalizedItem]:
+            return []
+
+    try:
+        async with SessionLocal() as s:
+            await s.execute(delete(Event).where(Event.payload["source_id"].astext == "h2_test"))
+            await s.commit()
+        await run_daily_jobs(adapters=[EmptyAdapter()])
+        async with SessionLocal() as s:
+            rows = (await s.execute(
+                select(Event)
+                .where(Event.payload["source_id"].astext == "h2_test")
+                .order_by(Event.occurred_at.asc(), Event.id.asc())
+            )).scalars().all()
+    except Exception as e:
+        if any(p in str(e).lower() for p in ("could not connect", "connection refused", "nodename", "gaierror")):
+            pytest.skip(f"DB unavailable: {e}")
+        raise
+
+    types = [r.event_type for r in rows]
+    # published 가 fetch_empty 앞에 와야 함
+    pub_idx = types.index("curation_item_published") if "curation_item_published" in types else -1
+    fe_idx = types.index("curation_fetch_empty") if "curation_fetch_empty" in types else -1
+    assert pub_idx >= 0, f"published 누락: {types}"
+    assert fe_idx >= 0, f"fetch_empty 누락: {types}"
+    assert pub_idx < fe_idx, f"published 가 fetch_empty 보다 먼저 emit 되어야 함: {types}"

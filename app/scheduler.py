@@ -57,11 +57,8 @@ async def run_daily_jobs(adapters: list[SourceAdapter] | None = None) -> int:
             items = await adapter.fetch()
             inserted = await upsert_items(items)
             total_inserted += inserted
-            if len(items) == 0:
-                await write_event(
-                    "curation_fetch_empty",
-                    {"source_id": adapter.source_id, "reason": "no items returned"},
-                )
+            # H2 fix (cycle 3 QA): published(success=true) 를 먼저 emit — catch-up 가드가 의존하는 핵심 이벤트.
+            # fetch_empty 는 모니터링 alert 용 보조 이벤트라 published 보장 후 best-effort 로 emit.
             await write_event(
                 "curation_item_published",
                 {
@@ -70,6 +67,18 @@ async def run_daily_jobs(adapters: list[SourceAdapter] | None = None) -> int:
                     "success": True,
                 },
             )
+            if len(items) == 0:
+                try:
+                    await write_event(
+                        "curation_fetch_empty",
+                        {"source_id": adapter.source_id, "reason": "no items returned"},
+                    )
+                except Exception:
+                    log.exception(
+                        "failed to emit curation_fetch_empty for source=%s "
+                        "(published already recorded — catch-up safe)",
+                        adapter.source_id,
+                    )
             log.info(
                 "daily job: source=%s fetched=%d inserted=%d",
                 adapter.source_id,
