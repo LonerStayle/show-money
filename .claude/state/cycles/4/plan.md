@@ -75,7 +75,7 @@
 - 검증: AC-4.7. `tests/test_cycle4_acceptance.py:test_stats_endpoint_returns_6_keys`
 - 의존: S6 (gov24 source 존재)
 
-## S9 [ ] — `tests/test_e2e_scenario.py` 신규 (G3)
+## S9 [x] — `tests/test_e2e_scenario.py` 신규 (G3)
 
 - 생성: `tests/test_e2e_scenario.py` — `test_session_to_click_funnel`:
   - fixture 가 `X-Anonymous-Session-Id: anon_<32hex>` 주입
