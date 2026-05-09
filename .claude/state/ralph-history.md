@@ -262,3 +262,5 @@
 - 2026-05-09T17:05:00Z [tick] phase=IMPLEMENT→QA_REVIEW cycle=4 verdict=ALL_STEPS_DONE note=plan.md_S1-S10_모두_[x]_S11-S15_stretch_cycle5_이월. 다음 tick = phase-qa-review (qa-edge-case + qa-regression dispatch 또는 메인 합성)
 - 2026-05-09T12:10:39Z [stop] verify-pending
 - 2026-05-09T17:15:00Z [tick] phase=QA_REVIEW→FIXING_QA cycle=4 verdict=GATE_FAIL personas=qa-edge-case+qa-regression findings=cycles/4/qa-findings.md ac_score=PASS_8/UNKNOWN_2/FAIL_0 critical_3=E1_stats_naive_datetime_TZ+E2_dart_adapter_dead_return+R1_dart_fetch_wait_for_누락 yellow_8=cycle5_이월 next=E1_fix_first
+- 2026-05-09T12:14:08Z [stop] verify-pending
+- 2026-05-09T17:25:00Z [tick] phase=FIXING_QA step=E1_fix cycle=4 verdict=DONE files=app/stats.py(naive_datetime_UTC_가정),tests/test_cycle4_acceptance.py(test_streak_handles_naive_datetime) note=E2/R1_다음_tick
