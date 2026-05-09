@@ -375,3 +375,124 @@ def test_stats_endpoint_returns_zero_fallback_on_db_error():
     body = r.json()
     # DB 미접속 환경에서 전체 0 (또는 일부 값) 이어야 함
     assert body["dau"] >= 0
+
+
+# ---- AC-4.9: 카드 ≥ 30 (Gov24 + DART fixture-driven) -----------------------
+
+
+@pytest.mark.asyncio
+async def test_feed_length_geq_30_with_fixtures(monkeypatch):
+    """Gov24 30 mock + DART 5 mock → upsert → DB CurationItem count >= 30.
+
+    fixture-driven 환경에서 STOP 카드 ≥30 충족 검증. /api/feed 의 limit(10) 은
+    UX 결정이라 별개로 검증 — 본 테스트는 DB count 직접 확인.
+    """
+    try:
+        from sqlalchemy import select, delete, func
+        from app.db import SessionLocal
+        from app.models import CurationItem
+        from app.scheduler import run_daily_jobs
+        from app.sources.dart_adapter import DartAdapter
+        from app.sources.gov24_adapter import Gov24Adapter
+        from app.sources import dart_adapter as dart_mod
+        from app.sources import gov24_adapter as gov_mod
+    except ImportError as e:
+        pytest.skip(f"deps missing: {e}")
+
+    # 30 청년 정책 + 5 DART → 35 (>=30 충족, seed 1 더해서 36)
+    gov24_mock = {
+        "data": [
+            {
+                "policy_id": f"R2026-{i:03d}",
+                "policy_name": f"청년 정책 #{i}",
+                "category": "youth_policy",
+                "sub_category": ["창업", "주거", "금융", "취업"][i % 4],
+                "support_amount_krw": 1_000_000 + i * 100_000,
+                "deadline": "2026-12-31",
+                "summary": f"청년 정책 #{i} 요약 — fixture-driven 30+ 검증용.",
+                "apply_url": f"https://gov.kr/portal/policy/{i:03d}",
+                "issuer": "테스트부",
+                "trust_level": "official",
+            }
+            for i in range(30)
+        ]
+    }
+
+    dart_mock_list = [
+        {
+            "corp_name": f"테스트{i}",
+            "rcept_no": f"2026050900{i:04d}",
+            "rcept_dt": "20260509",
+            "pblntf_detail_ty": ["A001", "A002", "A003", "A004", "A005"][i % 5],
+        }
+        for i in range(5)
+    ]
+
+    async def fake_dart_get_json(url, params=None, **kwargs):
+        return {"status": "000", "list": dart_mock_list}
+
+    async def fake_gov_get_json(url, params=None, **kwargs):
+        return gov24_mock
+
+    monkeypatch.setattr(dart_mod, "http_get_json", fake_dart_get_json)
+    monkeypatch.setattr(gov_mod, "http_get_json", fake_gov_get_json)
+
+    try:
+        # 0. 기존 테스트 잔재 cleanup (e2e_test 등 다른 source 영향 없도록 source 별 isolation)
+        async with SessionLocal() as s:
+            await s.execute(delete(CurationItem).where(CurationItem.source_id.in_(["dart", "gov24"])))
+            await s.commit()
+
+        await run_daily_jobs(adapters=[
+            DartAdapter(api_key="dummy"),
+            Gov24Adapter(api_key="dummy"),
+        ])
+
+        async with SessionLocal() as s:
+            count = (await s.execute(
+                select(func.count(CurationItem.id)).where(
+                    CurationItem.source_id.in_(["dart", "gov24"])
+                )
+            )).scalar_one()
+    except Exception as e:
+        if any(p in str(e).lower() for p in ("could not connect", "connection refused", "nodename", "gaierror")):
+            pytest.skip(f"DB unavailable: {e}")
+        raise
+
+    assert count >= 30, f"expected DB CurationItem count >= 30 from fixtures, got {count}"
+
+    # cleanup
+    async with SessionLocal() as s:
+        await s.execute(delete(CurationItem).where(CurationItem.source_id.in_(["dart", "gov24"])))
+        await s.commit()
+
+
+# ---- AC-4.10: cycle 1+2+3 회귀 — collect 검증 ------------------------------
+
+
+def test_cycle1_2_3_4_test_collection_no_import_error():
+    """전 사이클 acceptance 테스트가 import 에러 없이 collect 되는지."""
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    repo_root = Path(__file__).parent.parent
+    targets = [
+        "tests/test_acceptance.py",
+        "tests/test_cycle2_acceptance.py",
+        "tests/test_cycle3_acceptance.py",
+        "tests/test_cycle4_acceptance.py",
+        "tests/test_e2e_scenario.py",
+    ]
+    result = subprocess.run(
+        [sys.executable, "-m", "pytest", "--collect-only", "-q"] + targets,
+        cwd=repo_root,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    # collect-only 는 import 깨짐 시 비-0 exit + ERROR 출력
+    assert "ERROR" not in result.stdout, f"collection errors:\n{result.stdout[-2000:]}"
+    assert result.returncode == 0 or "error" not in result.stderr.lower(), (
+        f"pytest collection failed:\n{result.stdout[-1000:]}\n{result.stderr[-500:]}"
+    )

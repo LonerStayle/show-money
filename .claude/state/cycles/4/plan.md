@@ -87,7 +87,7 @@
 - 검증: AC-4.4. DB 미가용 시 SKIP 패턴 (cycle 3 동일)
 - 의존: S6 (multi-adapter), S5 (normalize)
 
-## S10 [ ] — `tests/test_cycle4_acceptance.py` + cycle 1+2+3 회귀 (AC-4.10)
+## S10 [x] — `tests/test_cycle4_acceptance.py` + cycle 1+2+3 회귀 (AC-4.10)
 
 - 생성/누적: `tests/test_cycle4_acceptance.py` — AC-4.1~4.10 모든 자동 검증 (S6/S7/S8 에서 누적된 것 외 보강):
   - `test_gov24_adapter_*` (S6 누적)
