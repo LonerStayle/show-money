@@ -117,3 +117,18 @@ def test_scheduler_includes_rss_when_feeds_set(monkeypatch):
     source_ids = {a.source_id for a in adapters}
     assert "rss" in source_ids
     assert "seed" in source_ids
+
+
+# ---- AC-5.7 backend: V4 stats.streak_days 재활용 ---------------------------
+
+
+def test_streak_days_reused_from_v4_stats():
+    """S5 결정: published_streak SQL view 생략, V4 stats.streak_days 그대로 재활용.
+
+    StatsResponse 가 streak_days 필드를 노출하면 V3 StreakBadge frontend 가
+    그대로 사용 가능. 새 컬럼/엔드포인트 추가 없이 V3 충족.
+    """
+    from app.schemas import StatsResponse
+    fields = StatsResponse.model_fields
+    assert "streak_days" in fields, "V4 StatsResponse must expose streak_days for V3 reuse"
+    assert fields["streak_days"].annotation is int
