@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     rss_feeds: str = ""
 
     # Cycle 3 — CORS 화이트리스트 origin (콤마 구분).
-    allowed_origins: str = "http://localhost:5173"
+    allowed_origins: str = "http://localhost:6993"
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
