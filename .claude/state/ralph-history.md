@@ -198,3 +198,5 @@
 - 2026-05-09T11:06:23Z [stop] verify-pending
 - 2026-05-09T11:06:44Z [stop] verify-pending
 - 2026-05-09T12:00:00Z [tick] phase=QA_REVIEW→FIXING_QA cycle=3 verdict=GATE_FAIL personas=qa-edge-case+qa-regression findings=cycles/3/qa-findings.md ac_score=PASS_10/UNKNOWN_3/FAIL_0 issues=2🔴_critical(H1_upsert_dedup_in_batch+H2_fetch_empty_emit_atomicity)+7🟡_yellow next_action=phase-implement_1_step_H1_fix
+- 2026-05-09T11:10:26Z [stop] verify-pending
+- 2026-05-09T12:10:00Z [tick] phase=FIXING_QA step=H1_fix cycle=3 verdict=DONE files=app/curation/upsert.py(existing_hashes batch 내 누적 — line 96 add),tests/test_cycle3_acceptance.py(test_upsert_dedup_within_batch) commit=c5351de note=H2 다음 tick
