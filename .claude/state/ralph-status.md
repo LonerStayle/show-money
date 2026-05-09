@@ -1,9 +1,9 @@
 # ralph status
 
 cycle: 3
-phase: REVIEW_COUNCIL
-last_council: 2026-05-09T07:51:00Z PASS 6/6 (cycle 2)
-last_gate_verify: 2026-05-09T12:35:00Z QA→COUNCIL PASS (cycle 3, 🔴 0 / AC PASS 12 / UNKNOWN 1 — CHECKLIST 처리)
+phase: FIXING_COUNCIL
+last_council: 2026-05-09T12:50:00Z REVISE 3/3 (cycle 3, pm-metrics+dev-security+marketer-conversion, C1/C2/C3 즉시 fix + V1-V8 cycle 4 이월)
+last_gate_verify: 2026-05-09T12:50:00Z COUNCIL→GAP FAIL (cycle 3, REVISE 3 critical: C1 cta 불일치 / C2 rcept_no 인코딩 / C3 X-Request-ID 검증)
 last_stop_check: 2026-05-09T07:54:00Z CONTINUE (cost 2/12)
 last_stop_check: 2026-05-09T07:30:00Z CONTINUE (cost 1/12, value cap 0/4, no /ralph-stop)
 last_qa: 2026-05-09T12:35:00Z PASS (2차 재검수, H1/H2 fix 검증 + AC 재채점)

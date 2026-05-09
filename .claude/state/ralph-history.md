@@ -205,3 +205,5 @@
 - 2026-05-09T11:14:07Z [stop] verify-pending
 - 2026-05-09T11:14:41Z [stop] verify-pending
 - 2026-05-09T12:35:00Z [tick] phase=FIXING_QA→QA_REVIEW→REVIEW_COUNCIL cycle=3 verdict=GATE_PASS step=qa_re-review qa_findings_2nd=cycles/3/qa-findings.md ac_score=PASS_12/UNKNOWN_1(AC-3.13_사용자_make_test)/FAIL_0 yellow_pending=7건_(GAP_ANALYSIS_이월) note=H1+H2_fix_검증_완료_메인_spot-check
+- 2026-05-09T11:16:27Z [stop] verify-pending
+- 2026-05-09T12:50:00Z [tick] phase=REVIEW_COUNCIL→FIXING_COUNCIL cycle=3 verdict=GATE_FAIL personas=pm-metrics+dev-security+marketer-conversion verdict_each=REVISE_3/3 council_feedback=cycles/3/council-feedback.md critical_3=C1_cta_label_landing_불일치+C2_rcept_no_url_미인코딩+C3_x-request-id_헤더_검증 yellow_8=cycle_4_이월(uv.lock+X-Forwarded-For+streak+stats+UX+증거+anon오염+QA잔여) next_action=C1_fix_seeds/hello_curation.json
