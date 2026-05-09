@@ -211,3 +211,5 @@
 - 2026-05-09T13:00:00Z [tick] phase=FIXING_COUNCIL step=C1_fix cycle=3 verdict=DONE files=seeds/hello_curation.json(cta_label "지금 신청하기 →" → "정보 확인하기 →") commit=pending note=C2/C3 다음 tick
 - 2026-05-09T11:21:34Z [stop] verify-pending
 - 2026-05-09T13:10:00Z [tick] phase=FIXING_COUNCIL step=C2_fix cycle=3 verdict=DONE files=app/sources/dart_adapter.py(_RCEPT_NO_RE 14자리 숫자 정규식 + urllib.parse.quote 이중 가드 + _to_item skip on invalid),tests/test_cycle3_acceptance.py(test_doc_url_rejects_path_injection + test_to_item_skips_invalid_rcept_no) note=C3 다음 tick
+- 2026-05-09T11:39:09Z [stop] verify-pending
+- 2026-05-09T13:25:00Z [tick] phase=FIXING_COUNCIL step=C3_fix cycle=3 verdict=DONE files=app/middleware.py(_REQUEST_ID_RE 영숫자+하이픈 1~32자 검증 + 미통과시 uuid4 새 발급),tests/test_cycle3_acceptance.py(test_request_id_rejects_injection_payload 6 페이로드) note=C1+C2+C3 모두 fix 완료. 다음 tick 이 REVIEW_COUNCIL 재진입
