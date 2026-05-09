@@ -1146,3 +1146,19 @@ R1~R10 (`cycle3-tech-design.md` §6) 매핑:
 - **무엇이**: cycle3-implementation-plan.md 전체 (header / §1 Task 1~10 with **원본**+**수정 후** 코드 블록 / §2 위험 코드 지점 R1~R10 매핑 / §3 롤백 전략 4영역)
 - **영향범위**: 없음 (최초 생성). 단 ralph-loop `.claude/state/cycles/3/plan.md` (S1~S11) 와 1:1 대응 — Task 1=S1, Task 2=S2, ... Task 10=S10. S11 (published_streak stretch) 은 Out-of-Scope 로 미포함
 - **연관 항목**: CH-20260509-001 (PRD), CH-20260509-002 (tech-design)
+
+### [2026-05-09 20:30] [코드-수정] (batch: tasks 7..10)
+- **id**: CH-20260509-004
+- **이유**: cycle 3 implementation T7~T10 atomic per-task commit 완료 — js-super-subagent-driven-development 워크플로 (implementer + spec reviewer 서브에이전트, 메인 후처리 RISK 체크)
+- **무엇이**: 6 파일 / 403+ insertions / 33 deletions 누적 (`app/curation/upsert.py`, `app/main.py`, `pyproject.toml`, `tests/test_cycle3_acceptance.py`, `README.md`, `.claude/scripts/smoke-test.sh`)
+- **영향범위**: 큐레이션 upsert chokepoint(N+1 제거) + 트래픽 진입로(CORS+rate-limit) + 운영 가이드 + acceptance/smoke 테스트 surface. cycle 1+2 회귀 24 테스트 collect 통과 확인
+- **위험 카테고리**: union — breaking (R8 빈 hashes early return mitigation 박힘) + side-effect (R3/R4 CORS+rate-limit DoS surface, plan §6 mitigation 박힘). race 0
+- **task별 세부 (4건)**:
+  - Task 7: `app/curation/upsert.py:34-99` + `tests/test_cycle3_acceptance.py:test_upsert_bulk_no_n_plus_1` — bulk SELECT canonical_hash IN (...) source_id grouping + early return 0 (`breaking` 잠재, mitigation: empty/all-rejected 가드) — commit: `505fb36`
+  - Task 8: `pyproject.toml:slowapi>=0.1.9` + `app/main.py:CORSMiddleware+Limiter` + `tests/test_cycle3_acceptance.py:test_rate_limit_429_after_60_per_minute` — CORS allowed_origins_list 화이트리스트 + slowapi 60/min/IP rate-limit (`side-effect` 잠재, mitigation: README ALLOWED_ORIGINS 갱신 step + smoke OPTIONS preflight) — commit: `8c2a839`
+  - Task 9: `README.md:35 lines appended` — 5명 베타 초대 4-step 배포 가이드 (Step 0 cloudflared install + Step 1~4 + 주의사항). Makefile tunnel 타깃은 baseline 에 이미 존재 — commit: `e0eb57b`
+  - Task 10: `tests/test_cycle3_acceptance.py:182 lines added (7 new tests)` + `.claude/scripts/smoke-test.sh:31 lines appended` — 9 cycle 3 acceptance 테스트 모두 collect (6 PASS / 2 SKIP DB / 1 pre-existing FAIL DB) + smoke 의 multi-stage tests/ 제외 + UID=1000 + CORS preflight 검증 — commit: `d44ef58`
+- **연관 commits**: `505fb36`, `8c2a839`, `e0eb57b`, `d44ef58` (BASE_SHA `b7fee22`..HEAD)
+- **변경 전/후 코드**: 생략 — `git show <SHA>` 로 조회
+- **deviation note**: T10 implementer 가 `_call_list_api` 대신 actual `_fetch_raw` 메서드명 사용 (S5 ralph-loop 시점에 실제 구현은 다른 네이밍). 테스트가 actual code 와 정렬 — spec reviewer 통과
+- **연관 항목**: CH-20260509-003 (this plan)
