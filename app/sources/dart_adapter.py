@@ -14,9 +14,11 @@ QA 가드 (council ideas Q1-Q3):
 """
 import asyncio
 import logging
+import re
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any
+from urllib.parse import quote
 
 import httpx
 
@@ -81,8 +83,16 @@ DART_WHITELIST: tuple[_DartType, ...] = (
 _WHITELIST_CODES = {t.code: t for t in DART_WHITELIST}
 
 
-def _doc_url(rcept_no: str) -> str:
-    return f"{DART_DOC_URL}?rcpNo={rcept_no}"
+# DART rcept_no 는 14자리 숫자 (DART 공시 문서 ID 규격). 그 외 형식은 응답 오염
+# 가능성 — cycle 3 council C2: cta_url 에 path/query injection 차단을 위해
+# 정규식 검증 + URL 인코딩 이중 가드.
+_RCEPT_NO_RE = re.compile(r"^\d{14}$")
+
+
+def _doc_url(rcept_no: str) -> str | None:
+    if not _RCEPT_NO_RE.fullmatch(rcept_no):
+        return None
+    return f"{DART_DOC_URL}?rcpNo={quote(rcept_no, safe='')}"
 
 
 def _parse_published_at(raw: dict[str, Any]) -> datetime:
@@ -99,11 +109,16 @@ def _parse_published_at(raw: dict[str, Any]) -> datetime:
 
 
 def _to_item(raw: dict[str, Any], dart_type: _DartType) -> NormalizedItem | None:
-    """DART raw 공시 → NormalizedItem. 필수 필드 누락 시 None."""
+    """DART raw 공시 → NormalizedItem. 필수 필드 누락 또는 rcept_no 오염 시 None."""
     corp_name = raw.get("corp_name")
     rcept_no = raw.get("rcept_no")
     if not corp_name or not rcept_no:
         log.error("DART item missing required fields: %s", raw)
+        return None
+    cta_url = _doc_url(str(rcept_no))
+    if cta_url is None:
+        # C2 fix: rcept_no 14자리 숫자 검증 실패 → path/query injection 의심으로 skip
+        log.error("DART item rejected: invalid rcept_no=%r corp=%s", rcept_no, corp_name)
         return None
     return NormalizedItem(
         source_id="dart",
@@ -113,7 +128,7 @@ def _to_item(raw: dict[str, Any], dart_type: _DartType) -> NormalizedItem | None
         impact_amount=None,  # 공시 raw 에서 정량 추출은 cycle 4 LLM 에서
         impact_unit="KRW",
         cta_label="공시 원문 보기",
-        cta_url=_doc_url(rcept_no),
+        cta_url=cta_url,
         published_at=_parse_published_at(raw),
     )
 

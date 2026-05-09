@@ -346,3 +346,36 @@ async def test_published_emitted_before_fetch_empty():
     assert pub_idx >= 0, f"published 누락: {types}"
     assert fe_idx >= 0, f"fetch_empty 누락: {types}"
     assert pub_idx < fe_idx, f"published 가 fetch_empty 보다 먼저 emit 되어야 함: {types}"
+
+
+# ---- C2 fix (cycle 3 Council): rcept_no URL injection 방어 -----------------
+
+
+def test_doc_url_rejects_path_injection():
+    """C2 fix: rcept_no 가 14자리 숫자가 아니면 _doc_url 이 None 반환 → _to_item skip."""
+    from app.sources.dart_adapter import _doc_url
+
+    # 정상
+    assert _doc_url("12345678901234") == "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=12345678901234"
+
+    # injection 시나리오
+    assert _doc_url("abc&inject=evil") is None
+    assert _doc_url("../../etc") is None
+    assert _doc_url("12345") is None       # 너무 짧음
+    assert _doc_url("123456789012345") is None  # 너무 김 (15자리)
+    assert _doc_url("") is None
+    assert _doc_url("0123-5678-9012") is None  # 하이픈 포함
+
+
+def test_to_item_skips_invalid_rcept_no():
+    """rcept_no 가 오염되면 _to_item 이 None 반환 (skip)."""
+    from app.sources.dart_adapter import _to_item, DART_WHITELIST
+
+    dt = next(iter(DART_WHITELIST))
+    # 정상
+    ok = _to_item({"corp_name": "X", "rcept_no": "20260509000001", "rcept_dt": "20260509"}, dt)
+    assert ok is not None
+
+    # injection
+    bad = _to_item({"corp_name": "X", "rcept_no": "abc&path=../etc"}, dt)
+    assert bad is None
