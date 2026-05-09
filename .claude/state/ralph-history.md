@@ -302,3 +302,5 @@
 - 2026-05-09T19:05:00Z [tick] phase=IMPLEMENT step=S3 cycle=5 verdict=DONE files=app/sources/rss_adapter.py(RssAdapter+RssFeed+parse_rss_feeds+normalize_chokepoint+이중_timeout),tests/test_cycle5_acceptance.py(5_tests:skip+parse_format+parse_skip+kosis+nts) next=S4_scheduler_합류
 - 2026-05-09T15:32:23Z [stop] verify-pending
 - 2026-05-09T19:10:00Z [tick] phase=IMPLEMENT step=S4 cycle=5 verdict=DONE files=app/scheduler.py(_build_default_adapters+RssAdapter),tests/test_cycle5_acceptance.py(test_scheduler_includes_rss_when_feeds_set) note=어댑터_≥4 next=S5_streak_view_재활용_or_skip
+- 2026-05-09T15:32:57Z [stop] verify-pending
+- 2026-05-09T19:15:00Z [tick] phase=IMPLEMENT step=S5 cycle=5 verdict=DONE files=tests/test_cycle5_acceptance.py(test_streak_days_reused_from_v4_stats) note=alembic_0003_생략_V4_stats.streak_days_재활용 next=S6_useStats+StreakBadge_frontend

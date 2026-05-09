@@ -44,7 +44,7 @@
 - 검증: AC-5.5. 어댑터 ≥ 4 (seed + DART + Gov24 + RSS)
 - 의존: S3
 
-## S5 [ ] — published_streak SQL view + /api/stats 정합 (V3 part 1)
+## S5 [x] — published_streak SQL view + /api/stats 정합 (V3 part 1)
 
 - 생성: `alembic/versions/0003_published_streak_view.py` 신규 (정의: KST 자정 기준 연속 streak 일수 계산하는 VIEW). 단, `app/stats.py` 의 `_compute_streak_days` 가 이미 동일 로직 → SQL view 는 운영자 직접 SQL 조회용 stretch. 본 step 은 stats.py 그대로 재활용 + view 는 stretch
 - 결정: SQL view 생략, V4 stats 의 streak_days 그대로 사용 (코드 변경 없음)
