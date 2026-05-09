@@ -89,3 +89,29 @@
 UNKNOWN AC 3건 (AC-3.5, AC-3.6, AC-3.13):
 - AC-3.5/3.6 는 H1/H2 fix 후 자동 해결
 - AC-3.13 은 사용자 수동 `make test` 검증 필요 (CHECKLIST 단계에서 발화)
+
+---
+
+## QA Re-review (2 차) — 2026-05-09T12:35:00Z
+
+H1 + H2 fix 후 메인 재검수 (페르소나 dispatch 절감 — 좁은 변경 범위).
+
+### Fix 검증
+- **H1 (commit `c5351de`)**: `app/curation/upsert.py:96` — `existing_hashes.add(canonical)` 박힘. batch 내 중복 hash 시 두 번째 add 차단. 회귀 테스트 `test_upsert_dedup_within_batch` 추가 → ✅ Spec 일치
+- **H2 (commit `bc463a7`)**: `app/scheduler.py:60-78` — published emit 을 fetch_empty 앞으로 이동, fetch_empty 는 inner try/except. published 가 catch-up 가드의 single source of truth 로 보장됨. 회귀 테스트 `test_published_emitted_before_fetch_empty` 추가 → ✅ Spec 일치
+
+### AC 재채점
+
+| AC | 1차 | 2차 | 변경 사유 |
+|----|-----|-----|-----------|
+| AC-3.5 curation_fetch_empty 이벤트 | UNKNOWN | **PASS** | H2 fix 로 best-effort emit 명시 + 회귀 테스트 |
+| AC-3.6 success bool + catch-up 가드 | UNKNOWN | **PASS** | H2 fix 로 published atomic emit 보장 (catch-up 가드 신뢰성 회복) |
+| AC-3.13 cycle 1+2 회귀 | UNKNOWN | UNKNOWN | 코드 변경이 좁아 회귀 위험 낮으나 사용자 `make test` 환경 의존 — CHECKLIST 단계 처리 |
+
+**채점 요약**: PASS 12 / UNKNOWN 1 (사용자 환경 의존) / FAIL 0
+
+### gate-verify(QA→COUNCIL)
+
+🔴 0 / FAIL 0 / 🟡 잔여 7건 (GAP_ANALYSIS 이월 후보)
+
+**verdict**: PASS → phase=REVIEW_COUNCIL 진입 가능

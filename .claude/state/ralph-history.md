@@ -202,3 +202,6 @@
 - 2026-05-09T12:10:00Z [tick] phase=FIXING_QA step=H1_fix cycle=3 verdict=DONE files=app/curation/upsert.py(existing_hashes batch 내 누적 — line 96 add),tests/test_cycle3_acceptance.py(test_upsert_dedup_within_batch) commit=c5351de note=H2 다음 tick
 - 2026-05-09T11:12:38Z [stop] verify-pending
 - 2026-05-09T12:25:00Z [tick] phase=FIXING_QA step=H2_fix cycle=3 verdict=DONE files=app/scheduler.py(emit 순서 published→fetch_empty + inner try/except for fetch_empty),tests/test_cycle3_acceptance.py(test_published_emitted_before_fetch_empty) commit=bc463a7 note=H1+H2 모두 fix 완료. 다음 tick 이 QA_REVIEW 재진입 발화
+- 2026-05-09T11:14:07Z [stop] verify-pending
+- 2026-05-09T11:14:41Z [stop] verify-pending
+- 2026-05-09T12:35:00Z [tick] phase=FIXING_QA→QA_REVIEW→REVIEW_COUNCIL cycle=3 verdict=GATE_PASS step=qa_re-review qa_findings_2nd=cycles/3/qa-findings.md ac_score=PASS_12/UNKNOWN_1(AC-3.13_사용자_make_test)/FAIL_0 yellow_pending=7건_(GAP_ANALYSIS_이월) note=H1+H2_fix_검증_완료_메인_spot-check

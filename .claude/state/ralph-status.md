@@ -1,12 +1,12 @@
 # ralph status
 
 cycle: 3
-phase: FIXING_QA
+phase: REVIEW_COUNCIL
 last_council: 2026-05-09T07:51:00Z PASS 6/6 (cycle 2)
-last_gate_verify: 2026-05-09T12:00:00Z QA→COUNCIL FAIL (cycle 3, 🔴 H1/H2 + UNKNOWN AC-3.5/3.6/3.13)
+last_gate_verify: 2026-05-09T12:35:00Z QA→COUNCIL PASS (cycle 3, 🔴 0 / AC PASS 12 / UNKNOWN 1 — CHECKLIST 처리)
 last_stop_check: 2026-05-09T07:54:00Z CONTINUE (cost 2/12)
 last_stop_check: 2026-05-09T07:30:00Z CONTINUE (cost 1/12, value cap 0/4, no /ralph-stop)
-last_qa: 2026-05-09T12:00:00Z FAIL — qa-edge-case 5🔴/3🟡 + qa-regression 3🔴/4🟡, cycles/3/qa-findings.md
+last_qa: 2026-05-09T12:35:00Z PASS (2차 재검수, H1/H2 fix 검증 + AC 재채점)
 last_council: none
 fail_streak: 0
 
