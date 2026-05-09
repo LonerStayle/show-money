@@ -1,0 +1,70 @@
+{
+  "currentCount": 5,
+  "data": [
+    {
+      "policy_id": "R2026-001",
+      "policy_name": "청년 창업 사업화 자금 지원",
+      "category": "youth_policy",
+      "sub_category": "창업",
+      "support_amount": "최대 1억원",
+      "support_amount_krw": 100000000,
+      "deadline": "2026-06-30",
+      "summary": "만 39세 이하 예비/초기 창업자 대상 사업화 자금 지원. 최대 1억원, 자기부담 30%.",
+      "apply_url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schStr=accept&pbancEndYn=N",
+      "issuer": "중소벤처기업부",
+      "trust_level": "official"
+    },
+    {
+      "policy_id": "R2026-002",
+      "policy_name": "청년 월세 지원 (수도권)",
+      "category": "youth_policy",
+      "sub_category": "주거",
+      "support_amount": "월 20만원 × 12개월",
+      "support_amount_krw": 2400000,
+      "deadline": "2026-08-31",
+      "summary": "수도권 거주 만 19~34세 무주택 청년 대상. 월세 20만원 12개월 지원.",
+      "apply_url": "https://www.gov.kr/portal/service/serviceInfo/PTR000050321",
+      "issuer": "국토교통부",
+      "trust_level": "official"
+    },
+    {
+      "policy_id": "R2026-003",
+      "policy_name": "청년 도약계좌 (자산 형성)",
+      "category": "youth_policy",
+      "sub_category": "금융",
+      "support_amount": "정부 매칭 최대 월 70만원",
+      "support_amount_krw": 8400000,
+      "deadline": "2026-12-31",
+      "summary": "만 19~34세, 연 7,500만원 이하 소득 청년의 5년 적립식 자산 형성 지원.",
+      "apply_url": "https://www.gov.kr/portal/service/serviceInfo/PTR000050322",
+      "issuer": "금융위원회",
+      "trust_level": "official"
+    },
+    {
+      "policy_id": "R2026-004",
+      "policy_name": "청년 일자리 도약 장려금",
+      "category": "youth_policy",
+      "sub_category": "취업",
+      "support_amount": "최대 1,440만원",
+      "support_amount_krw": 14400000,
+      "deadline": "2026-09-30",
+      "summary": "취업 애로 청년 정규직 채용 시 사업주 1인당 최대 1,440만원 지원.",
+      "apply_url": "https://www.work.go.kr/youthjob/main/main.do",
+      "issuer": "고용노동부",
+      "trust_level": "official"
+    },
+    {
+      "policy_id": "R2026-005",
+      "policy_name": "청년 창업 멘토링 프로그램",
+      "category": "youth_policy",
+      "sub_category": "창업",
+      "support_amount": "비금전 (멘토링 + 네트워킹)",
+      "support_amount_krw": 0,
+      "deadline": "2026-07-15",
+      "summary": "예비/초기 창업 청년 대상 1:1 멘토링 + 분야별 네트워킹. 12주 프로그램.",
+      "apply_url": "https://www.k-startup.go.kr/web/contents/mentoring.do",
+      "issuer": "중소벤처기업부",
+      "trust_level": "official"
+    }
+  ]
+}

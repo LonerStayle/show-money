@@ -10,7 +10,7 @@
 
 ---
 
-## S1 [ ] — `tests/fixtures/{dart,gov24}/*.json` snapshot 추가 (a3)
+## S1 [x] — `tests/fixtures/{dart,gov24}/*.json` snapshot 추가 (a3)
 
 - 생성: `tests/fixtures/dart/list.json` — DART API 응답 stub (5-type 중 3 type 샘플 + 1 type-X 노이즈)
 - 생성: `tests/fixtures/gov24/youth_policy.json` — 공공데이터포털 청년 정책 응답 stub (5+ items)

@@ -1,0 +1,62 @@
+{
+  "status": "000",
+  "message": "정상",
+  "page_no": 1,
+  "page_count": 100,
+  "total_count": 4,
+  "total_page": 1,
+  "list": [
+    {
+      "corp_code": "00126380",
+      "corp_name": "삼성전자",
+      "stock_code": "005930",
+      "corp_cls": "Y",
+      "report_nm": "주요사항보고서(자기주식취득결정)",
+      "rcept_no": "20260509000001",
+      "flr_nm": "삼성전자",
+      "rcept_dt": "20260509",
+      "rm": "유",
+      "pblntf_ty": "B",
+      "pblntf_detail_ty": "A001"
+    },
+    {
+      "corp_code": "00164742",
+      "corp_name": "현대자동차",
+      "stock_code": "005380",
+      "corp_cls": "Y",
+      "report_nm": "주요사항보고서(현금ㆍ현물배당결정)",
+      "rcept_no": "20260509000002",
+      "flr_nm": "현대자동차",
+      "rcept_dt": "20260509",
+      "rm": "유",
+      "pblntf_ty": "B",
+      "pblntf_detail_ty": "A002"
+    },
+    {
+      "corp_code": "00164779",
+      "corp_name": "SK하이닉스",
+      "stock_code": "000660",
+      "corp_cls": "Y",
+      "report_nm": "주요사항보고서(무상증자결정)",
+      "rcept_no": "20260509000003",
+      "flr_nm": "SK하이닉스",
+      "rcept_dt": "20260509",
+      "rm": "유",
+      "pblntf_ty": "B",
+      "pblntf_detail_ty": "A003"
+    },
+    {
+      "corp_code": "99999999",
+      "corp_name": "테스트노이즈",
+      "stock_code": "000000",
+      "corp_cls": "Y",
+      "report_nm": "정기공시(분기보고서)",
+      "rcept_no": "20260509000099",
+      "flr_nm": "테스트노이즈",
+      "rcept_dt": "20260509",
+      "rm": "",
+      "pblntf_ty": "A",
+      "pblntf_detail_ty": "Z999"
+    }
+  ]
+}
