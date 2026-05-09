@@ -215,3 +215,5 @@
 - 2026-05-09T13:25:00Z [tick] phase=FIXING_COUNCIL step=C3_fix cycle=3 verdict=DONE files=app/middleware.py(_REQUEST_ID_RE 영숫자+하이픈 1~32자 검증 + 미통과시 uuid4 새 발급),tests/test_cycle3_acceptance.py(test_request_id_rejects_injection_payload 6 페이로드) note=C1+C2+C3 모두 fix 완료. 다음 tick 이 REVIEW_COUNCIL 재진입
 - 2026-05-09T11:40:05Z [stop] verify-pending
 - 2026-05-09T13:35:00Z [tick] phase=FIXING_COUNCIL→REVIEW_COUNCIL→GAP_ANALYSIS cycle=3 verdict=GATE_PASS step=council_re-review council_feedback_2nd=cycles/3/council-feedback.md verdict_each=PASS_3/3 yellow_pending=8건_(V1-V8_GAP_ANALYSIS_이월) note=C1+C2+C3_fix_메인_spot-check_완료 next=gap-analysis_skill_발화
+- 2026-05-09T11:41:06Z [stop] verify-pending
+- 2026-05-09T13:50:00Z [tick] phase=GAP_ANALYSIS→CHECKLIST cycle=3 verdict=GATE_PASS step=gap_analysis gaps=cycles/3/gaps.md ac_gap=0 cycle4_deferred_batch=12_(V1-V8+G1-G4) note=critical_gap_0_AC-3.13_CHECKLIST_사용자_의존

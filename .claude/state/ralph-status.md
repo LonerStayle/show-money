@@ -1,9 +1,9 @@
 # ralph status
 
 cycle: 3
-phase: GAP_ANALYSIS
+phase: CHECKLIST
 last_council: 2026-05-09T13:35:00Z PASS 3/3 (cycle 3, 2차 재검수 — C1/C2/C3 fix 검증 완료, V1-V8 cycle 4 이월 합의)
-last_gate_verify: 2026-05-09T13:35:00Z COUNCIL→GAP PASS (cycle 3, 🔴 0 / REVISE 0 / 🟡 8 cycle 4 이월)
+last_gate_verify: 2026-05-09T13:50:00Z GAP→CHECKLIST PASS (cycle 3, critical gap 0, cycle 4 이월 batch 12건)
 last_stop_check: 2026-05-09T07:54:00Z CONTINUE (cost 2/12)
 last_stop_check: 2026-05-09T07:30:00Z CONTINUE (cost 1/12, value cap 0/4, no /ralph-stop)
 last_qa: 2026-05-09T12:35:00Z PASS (2차 재검수, H1/H2 fix 검증 + AC 재채점)
