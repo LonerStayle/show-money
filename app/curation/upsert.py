@@ -6,6 +6,7 @@ adapter cannot bypass the whitelist.
 """
 import hashlib
 import logging
+from collections import defaultdict
 
 from sqlalchemy import select
 
@@ -33,43 +34,66 @@ def _validate_cta_url(url: str) -> str:
 async def upsert_items(items: list[NormalizedItem]) -> int:
     """Insert items not already present (by source_id + canonical_hash).
 
+    Uses a bulk SELECT per source_id group to avoid N+1 queries.
     Returns count of newly inserted rows.
     """
+    if not items:
+        log.info("upsert: inserted=0 total=0")
+        return 0
+
+    # Step 1: Validate cta_url and compute canonical_hash for all items first
+    validated: list[tuple[NormalizedItem, str, str]] = []  # (item, cta_url, canonical_hash)
+    for item in items:
+        try:
+            cta_url = _validate_cta_url(item.cta_url)
+        except ValueError as exc:
+            log.error("rejecting item %r: %s", item.title, exc)
+            continue
+        canonical = _canonical_hash(item.title, item.body)
+        validated.append((item, cta_url, canonical))
+
+    if not validated:
+        log.info("upsert: inserted=0 total=%d", len(items))
+        return 0
+
+    # Step 2: Group validated items by source_id
+    by_source: dict[str, list[tuple[NormalizedItem, str, str]]] = defaultdict(list)
+    for item, cta_url, canonical in validated:
+        by_source[item.source_id].append((item, cta_url, canonical))
+
     inserted = 0
     async with SessionLocal() as session:
-        for item in items:
-            try:
-                cta_url = _validate_cta_url(item.cta_url)
-            except ValueError as exc:
-                log.error("rejecting item %r: %s", item.title, exc)
-                continue
-
-            canonical = _canonical_hash(item.title, item.body)
-            existing = (
-                await session.execute(
-                    select(CurationItem).where(
-                        CurationItem.source_id == item.source_id,
-                        CurationItem.canonical_hash == canonical,
-                    )
+        # Step 3: For each source_id, single bulk SELECT to find existing hashes
+        for source_id, group in by_source.items():
+            hashes = [canonical for _, _, canonical in group]
+            rows = await session.execute(
+                select(CurationItem.canonical_hash).where(
+                    CurationItem.source_id == source_id,
+                    CurationItem.canonical_hash.in_(hashes),
                 )
-            ).scalar_one_or_none()
-            if existing is not None:
-                continue
-
-            row = CurationItem(
-                source_id=item.source_id,
-                title=item.title,
-                body=item.body,
-                category=item.category,
-                impact_amount=item.impact_amount,
-                impact_unit=item.impact_unit,
-                cta_label=item.cta_label,
-                cta_url=cta_url,
-                canonical_hash=canonical,
-                published_at=item.published_at,
             )
-            session.add(row)
-            inserted += 1
+            existing_hashes: set[str] = {row[0] for row in rows}
+
+            # Step 4: Add only items whose (source_id, canonical_hash) is not in existing set
+            for item, cta_url, canonical in group:
+                if canonical in existing_hashes:
+                    continue
+                row = CurationItem(
+                    source_id=item.source_id,
+                    title=item.title,
+                    body=item.body,
+                    category=item.category,
+                    impact_amount=item.impact_amount,
+                    impact_unit=item.impact_unit,
+                    cta_label=item.cta_label,
+                    cta_url=cta_url,
+                    canonical_hash=canonical,
+                    published_at=item.published_at,
+                )
+                session.add(row)
+                inserted += 1
+
+        # Step 5: Single commit
         await session.commit()
 
     log.info("upsert: inserted=%d total=%d", inserted, len(items))
