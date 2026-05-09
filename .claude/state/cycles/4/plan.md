@@ -36,7 +36,7 @@
 - 검증: cycle 3 의 `test_dart_adapter_*` 3 테스트 회귀 통과
 - 의존: S3
 
-## S5 [ ] — `app/curation/normalize.py` 공통 chokepoint (a2)
+## S5 [x] — `app/curation/normalize.py` 공통 chokepoint (a2)
 
 - 생성: `app/curation/normalize.py` — `normalize_cta_url(url) -> str | None` (https + path traversal 차단), `normalize_summary(text, max_chars=80) -> str` (요약 trim), `normalize_category(raw) -> str` (whitelist: government_grant/investment/youth_policy/economy/tax_saving)
 - 수정: `app/curation/upsert.py` — `_validate_cta_url` 을 `normalize.normalize_cta_url` 위임 (호환 유지 wrapper) — 또는 직접 호출 교체

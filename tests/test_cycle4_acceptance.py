@@ -207,3 +207,58 @@ async def test_dart_adapter_external_contract_preserved():
     assert a.source_id == "dart"
     items = await a.fetch()  # api_key None → silent skip + []
     assert items == []
+
+
+# ---- AC-4.3: normalize chokepoint --------------------------------------------
+
+
+def test_normalize_cta_url_accepts_https():
+    from app.curation.normalize import normalize_cta_url
+    assert normalize_cta_url("https://example.com/path") == "https://example.com/path"
+    assert normalize_cta_url("https://gov.kr/portal/main?id=1") == "https://gov.kr/portal/main?id=1"
+
+
+def test_normalize_cta_url_rejects_non_https():
+    from app.curation.normalize import normalize_cta_url
+    assert normalize_cta_url("http://example.com/") is None
+    assert normalize_cta_url("ftp://example.com/") is None
+    assert normalize_cta_url("javascript:alert(1)") is None
+    assert normalize_cta_url("") is None
+    assert normalize_cta_url(None) is None
+
+
+def test_normalize_cta_url_rejects_path_traversal():
+    from app.curation.normalize import normalize_cta_url
+    assert normalize_cta_url("https://example.com/../etc/passwd") is None
+    assert normalize_cta_url("https://example.com/foo//bar") is None
+
+
+def test_normalize_summary_trims():
+    from app.curation.normalize import normalize_summary
+    assert normalize_summary("a b c") == "a b c"
+    assert normalize_summary("  many   spaces  ") == "many spaces"
+    long = "x" * 100
+    out = normalize_summary(long, max_chars=10)
+    assert len(out) == 10
+    assert out.endswith("…")
+
+
+def test_normalize_category_whitelist():
+    from app.curation.normalize import normalize_category, DEFAULT_CATEGORY
+    assert normalize_category("youth_policy") == "youth_policy"
+    assert normalize_category("STOCK") == "stock"
+    assert normalize_category("unknown_xxx") == DEFAULT_CATEGORY
+    assert normalize_category(None) == DEFAULT_CATEGORY
+
+
+def test_upsert_validate_cta_url_uses_normalize():
+    """S5 회귀: upsert._validate_cta_url 가 normalize_cta_url 위임."""
+    from app.curation.upsert import _validate_cta_url
+    # https 통과
+    assert _validate_cta_url("https://example.com/path") == "https://example.com/path"
+    # path traversal 차단
+    import pytest
+    with pytest.raises(ValueError):
+        _validate_cta_url("https://example.com/../etc")
+    with pytest.raises(ValueError):
+        _validate_cta_url("http://example.com/")

@@ -10,12 +10,15 @@ from collections import defaultdict
 
 from sqlalchemy import select
 
+from app.curation.normalize import normalize_cta_url
 from app.db import SessionLocal
 from app.models import CurationItem
 from app.sources.base import NormalizedItem
 
 log = logging.getLogger("curation.upsert")
 
+# cycle 4 a2 (AC-4.3): cta_url 화이트리스트는 normalize.py chokepoint 단일화.
+# wrapper 함수는 cycle 3 의 ValueError 계약 호환을 위해 유지.
 ALLOWED_URL_PREFIXES = ("https://",)
 
 
@@ -24,11 +27,12 @@ def _canonical_hash(title: str, body: str) -> str:
 
 
 def _validate_cta_url(url: str) -> str:
-    if not isinstance(url, str) or not url.startswith(ALLOWED_URL_PREFIXES):
+    cleaned = normalize_cta_url(url)
+    if cleaned is None:
         raise ValueError(
-            f"cta_url must start with one of {ALLOWED_URL_PREFIXES}, got: {url!r}"
+            f"cta_url failed normalize_cta_url whitelist (https + no path traversal): {url!r}"
         )
-    return url
+    return cleaned
 
 
 async def upsert_items(items: list[NormalizedItem]) -> int:
