@@ -38,7 +38,7 @@
 - 검증: AC-5.1, AC-5.2, AC-5.3
 - 의존: S1 (fixture), S2 (config + feedparser)
 
-## S4 [ ] — scheduler 합류 (G5 일부)
+## S4 [x] — scheduler 합류 (G5 일부)
 
 - 수정: `app/scheduler.py:_build_default_adapters` — `if settings.parsed_rss_feeds: adapters.append(RssAdapter(settings.parsed_rss_feeds))`
 - 검증: AC-5.5. 어댑터 ≥ 4 (seed + DART + Gov24 + RSS)
