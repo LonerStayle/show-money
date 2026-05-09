@@ -242,3 +242,5 @@
 - 2026-05-09T14:50:00Z [tick] phase=IMPLEMENT step=S1 cycle=4 verdict=DONE files=tests/fixtures/dart/list.json(4_items A001+A002+A003+Z999_noise),tests/fixtures/gov24/youth_policy.json(5_items_창업/주거/금융/취업) note=실제_DART_pblntf_detail_ty_schema_정합 next=S2_app/sources/_client.py_HTTP공통_추출
 - 2026-05-09T11:58:29Z [stop] verify-pending
 - 2026-05-09T15:00:00Z [tick] phase=IMPLEMENT step=S2 cycle=4 verdict=DONE files=app/sources/_client.py(http_get_json+이중timeout+source_id),tests/test_cycle4_acceptance.py(3_tests:timeout+http_error+success_via_httpx.MockTransport) note=DartAdapter_dependency_unchanged_until_S4 next=S3_filter+normalize_추출
+- 2026-05-09T11:59:32Z [stop] verify-pending
+- 2026-05-09T15:15:00Z [tick] phase=IMPLEMENT step=S3 cycle=4 verdict=DONE files=app/sources/_filter.py(whitelist_filter+max_items),app/sources/_normalize.py(to_normalized_item+cta_url/title/body_검증),tests/test_cycle4_acceptance.py(5_tests_filter_3+normalize_3) note=헬퍼만_추출_S4가_dart_adapter_refactor_시점에_합류 next=S4_dart_adapter_3layer_refactor
