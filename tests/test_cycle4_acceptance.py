@@ -519,3 +519,24 @@ async def test_streak_handles_naive_datetime():
 
     streak = await _compute_streak_days(_StubSession())
     assert streak == 1
+
+
+# ---- R1 fix: fetch() 외부 wait_for 재도입 - cycle 3 timeout test 회귀 ------
+
+
+@pytest.mark.asyncio
+async def test_dart_fetch_outer_wait_for_blocks_slow_fetch_raw(monkeypatch):
+    """R1 fix: _fetch_raw 가 100s sleep 해도 fetch() 가 wait_for 로 감싸 즉시 [] 반환."""
+    import asyncio
+    from app.sources import dart_adapter as dart_mod
+    from app.sources.dart_adapter import DartAdapter
+
+    async def slow_fetch_raw(self):
+        await asyncio.sleep(100)
+        return [{"corp_name": "x", "rcept_no": "1", "pblntf_detail_ty": "A001"}]
+
+    monkeypatch.setattr(DartAdapter, "_fetch_raw", slow_fetch_raw)
+    monkeypatch.setattr(dart_mod, "TOTAL_TIMEOUT_SECONDS", 0.05)
+
+    items = await DartAdapter(api_key="dummy").fetch()
+    assert items == []

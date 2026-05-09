@@ -12,6 +12,7 @@ QA 가드 (council ideas Q1-Q3):
 - Q2 schema 변경 silent drop 방어 — 필수 필드 누락 시 skip + ERROR 로깅
 - Q3 rate limit / API 키 미설정 시 silent skip
 """
+import asyncio
 import logging
 import re
 from dataclasses import dataclass
@@ -146,8 +147,17 @@ class DartAdapter(SourceAdapter):
         # cycle 4 A1: HTTP 호출은 _fetch_raw 위임 (cycle 3 회귀 테스트가 _fetch_raw
         # 를 monkeypatch 하므로 method 보존). 그 외 timeout/error 흡수는
         # _fetch_raw 내부의 http_get_json 이 담당.
+        # cycle 4 QA R1 fix: 외부 wait_for 도 유지 — cycle 3 timeout test 가
+        # _fetch_raw 를 sleep(100) 으로 monkeypatch + TOTAL_TIMEOUT_SECONDS 패치
+        # 하므로 fetch() 단계에서 별도 wait_for 가 필요. http_get_json 내부의
+        # wait_for 와 이중 가드 (둘 중 하나라도 발화 시 빈 list).
         try:
-            raw_items = await self._fetch_raw()
+            raw_items = await asyncio.wait_for(
+                self._fetch_raw(), timeout=TOTAL_TIMEOUT_SECONDS
+            )
+        except asyncio.TimeoutError:
+            log.exception("DART fetch outer timeout (%ds)", TOTAL_TIMEOUT_SECONDS)
+            return []
         except Exception:
             log.exception("DART fetch failed (raw)")
             return []
