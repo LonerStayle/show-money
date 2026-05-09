@@ -10,6 +10,10 @@ class Settings(BaseSettings):
     # Cycle 4 — 정부24 / 공공데이터포털 청년 정책 OpenAPI key (없으면 어댑터 skip).
     gov24_api_key: str | None = None
 
+    # Cycle 5 — RSS 피드 목록 (raw). 형식: url|category|source_id_suffix, 콤마 구분.
+    # 빈 문자열이면 RssAdapter silent skip. 파싱은 RssAdapter._parse_feeds() 가 담당.
+    rss_feeds: str = ""
+
     # Cycle 3 — CORS 화이트리스트 origin (콤마 구분).
     allowed_origins: str = "http://localhost:5173"
 
