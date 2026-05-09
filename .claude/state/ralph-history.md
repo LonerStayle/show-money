@@ -195,3 +195,6 @@
 - 2026-05-09T11:50:30Z [tick] phase=IMPLEMENT cycle=3 verdict=ALL_STEPS_DONE note=plan.md S1~S10 모두 [x]. 다음 tick 또는 /ralph-done 호출 시 phase=QA_REVIEW 전환. js-super 워크플로 산출물 docs/features/2026-05-09-cycle3/ 3개 파일 + CH-001~004 chain 박힘.
 - 2026-05-09T11:05:22Z [stop] verify-pending
 - 2026-05-09T11:55:00Z [tick] phase=IMPLEMENT→QA_REVIEW cycle=3 verdict=ALL_STEPS_DONE note=plan.md S1~S10 모두 [x], S11 stretch SKIPPED. 다음 tick = phase-qa-review 스킬 발화 (qa/* 페르소나 spec.md vs 산출물 검수)
+- 2026-05-09T11:06:23Z [stop] verify-pending
+- 2026-05-09T11:06:44Z [stop] verify-pending
+- 2026-05-09T12:00:00Z [tick] phase=QA_REVIEW→FIXING_QA cycle=3 verdict=GATE_FAIL personas=qa-edge-case+qa-regression findings=cycles/3/qa-findings.md ac_score=PASS_10/UNKNOWN_3/FAIL_0 issues=2🔴_critical(H1_upsert_dedup_in_batch+H2_fetch_empty_emit_atomicity)+7🟡_yellow next_action=phase-implement_1_step_H1_fix
