@@ -1,21 +1,48 @@
-FROM python:3.12-slim
+# syntax=docker/dockerfile:1.6
+#
+# Cycle 3 multi-stage rewrite (council A2):
+# - builder: uv + .[dev] 컴파일/install (alembic 자체는 prod deps 로 분류됨)
+# - runtime: slim + app/alembic/seeds 만 + non-root appuser. tests/ 제외.
+# - 테스트는 별도 Dockerfile.test 또는 docker compose run --rm api with bind-mount tests/.
+
+# ---------- builder ----------
+FROM python:3.12-slim AS builder
 
 ENV PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
-    UV_LINK_MODE=copy
+    UV_LINK_MODE=copy \
+    UV_PYTHON=3.12
 
 RUN pip install --no-cache-dir uv
 
 WORKDIR /srv
 
 COPY pyproject.toml ./
-RUN uv pip install --system ".[dev]"
+# Production dependencies only (no .[dev]); pytest 등은 Dockerfile.test 에서 추가.
+RUN uv pip install --system "."
 
-COPY app ./app
-COPY alembic ./alembic
-COPY alembic.ini ./alembic.ini
-COPY seeds ./seeds
-COPY tests ./tests
+# ---------- runtime ----------
+FROM python:3.12-slim AS runtime
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1
+
+# Non-root user (UID 1000) — council A2.
+RUN useradd --uid 1000 --create-home --shell /usr/sbin/nologin appuser
+
+WORKDIR /srv
+
+# Copy installed Python packages + entrypoints from builder.
+COPY --from=builder /usr/local/lib/python3.12 /usr/local/lib/python3.12
+COPY --from=builder /usr/local/bin /usr/local/bin
+
+# App code — tests/ 의도적으로 제외 (production surface 최소화).
+COPY --chown=appuser:appuser app ./app
+COPY --chown=appuser:appuser alembic ./alembic
+COPY --chown=appuser:appuser alembic.ini ./alembic.ini
+COPY --chown=appuser:appuser seeds ./seeds
+
+USER appuser
 
 EXPOSE 8000
 

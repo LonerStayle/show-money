@@ -10,9 +10,6 @@ export type CurationItem = {
   published_at: string;
 };
 
-export const CATEGORY_LABEL: Record<CurationItem["category"], string> = {
-  government_grant: "정부 지원금",
-  side_income: "부업",
-  tax: "절세",
-  investment: "투자",
-};
+// CATEGORY_LABEL is now in `./copy/ko` as `CATEGORY` (cycle 3 ko.ts module).
+// Re-export for legacy callers.
+export { CATEGORY as CATEGORY_LABEL } from "./copy/ko";

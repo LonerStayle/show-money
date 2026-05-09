@@ -1,13 +1,17 @@
 from fastapi import FastAPI, HTTPException, Response, status
-from pydantic import ValidationError
 from sqlalchemy import func, select, text
 
 from app import metrics
 from app.db import SessionLocal
-from app.models import CurationItem, Event
-from app.schemas import CurationItemOut, EventIn
+from app.events_writer import EventDuplicateError, EventValidationError, write_event
+from app.middleware import RequestIdMiddleware, configure_logging
+from app.models import CurationItem
+from app.schemas import CurationItemOut
+
+configure_logging()
 
 app = FastAPI(title="show-money", version="0.1.0")
+app.add_middleware(RequestIdMiddleware)
 
 
 @app.get("/health")
@@ -64,18 +68,13 @@ async def feed() -> list[CurationItem]:
 @app.post("/api/events", status_code=status.HTTP_201_CREATED)
 async def post_event(raw: dict) -> dict[str, int]:
     try:
-        event = EventIn.model_validate(raw)
-    except ValidationError as exc:
-        metrics.inc("schema_validation_errors_total")
-        raise HTTPException(status_code=422, detail=exc.errors()) from exc
-
-    async with SessionLocal() as session:
-        row = Event(
-            event_type=event.event_type,
-            payload=event.payload.model_dump(),
-            user_id=event.user_id,
+        event_id = await write_event(
+            event_type=raw.get("event_type", ""),
+            payload=raw.get("payload", {}),
+            user_id=raw.get("user_id"),
         )
-        session.add(row)
-        await session.commit()
-        await session.refresh(row)
-        return {"id": row.id}
+    except EventValidationError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except EventDuplicateError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return {"id": event_id}

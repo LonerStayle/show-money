@@ -88,6 +88,25 @@ def test_post_event_accepts_valid(client: httpx.Client) -> None:
     assert isinstance(r.json()["id"], int)
 
 
+def test_post_event_accepts_curation_item_click_with_cta_url(
+    client: httpx.Client,
+) -> None:
+    """Cycle 2 AC-2.5 — curation_item_click payload optionally carries cta_url."""
+    _wait_seed(client)
+    feed_item = client.get("/api/feed").json()[0]
+    r = client.post(
+        "/api/events",
+        json={
+            "event_type": "curation_item_click",
+            "payload": {
+                "item_id": feed_item["id"],
+                "cta_url": feed_item["cta_url"],
+            },
+        },
+    )
+    assert r.status_code == 201
+
+
 def test_post_event_rejects_extra_field(client: httpx.Client) -> None:
     """AC-7 — Pydantic extra=forbid rejects unknown fields, increments counter."""
     before = client.get("/metrics").json().get("schema_validation_errors_total", 0)

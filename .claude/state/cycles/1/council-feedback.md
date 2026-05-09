@@ -52,10 +52,10 @@
 
 ### 우선 처리 항목 (FIXING_COUNCIL 에서 1~3 tick 안에)
 
-1. **C1 [qa-regression] `test_ready_alembic` 에 `_wait_seed(client)` 1줄 추가** (CI 간헐 실패 차단, 5초 fix)
-2. **C2 [marketer + dev] 에러 상세 노출 제거 + placeholder 카피 개선** (`App.tsx`, `CurationCard.tsx` — 5분 fix)
-3. **C3 [designer] CSS 4배수 정렬** (Skeleton gap 16, footer margin 0, badge 4px 8px — 5분 fix)
-4. **C4 [dev-architect] `app/events_writer.py` 단일 진입점** (events INSERT 우회 차단, 10분 fix)
+1. **C1 [qa-regression] `test_ready_alembic` 에 `_wait_seed(client)` 1줄 추가** ✅ DONE 2026-05-09T07:19Z
+2. **C2 [marketer + dev] 에러 상세 노출 제거 + placeholder 카피 개선** ✅ DONE 2026-05-09T07:20Z
+3. **C3 [designer] CSS 4배수 정렬** ✅ DONE 2026-05-09T07:21Z
+4. **C4 [dev-architect] `app/events_writer.py` 단일 진입점** ✅ DONE 2026-05-09T07:22Z
 
 stretch (사이클 1 시간 허용 시):
 - impact_unit default 3중 통일
@@ -71,3 +71,36 @@ stretch (사이클 1 시간 허용 시):
 ## 다음
 
 `phase: REVIEW_COUNCIL → FIXING_COUNCIL`. 다음 tick 부터 C1→C4 순차 fix.
+
+---
+
+## review-council Re-Run 2026-05-09T07:23:00Z (after C1-C4 fixes)
+
+### 페르소나별 우려 → fix 매핑
+
+| 페르소나 | R1 우려 | fix | 현재 |
+|---------|---------|-----|------|
+| pm-user-empathic | (PASS, recordClick 작동 확인 권고) | 코드 확인됨 | PASS |
+| dev-architect | events writer 우회 경로 | C4 — `app/events_writer.py` 단일 진입점 | PASS |
+| qa-regression | test_ready_alembic 누락 _wait_seed | C1 — `_wait_seed` 추가 + 503 negative test | PASS |
+| designer-pixel-perfect | 4배수 체계 이탈 3건 | C3 — Skeleton gap 16, footer margin 0, badge 8px | PASS |
+| marketer-brand | 에러 상세 노출 + placeholder 표현 + CTA 톤 | C2 — 상세 제거, placeholder 부드럽게, "인사이트" 톤 일관 | PASS (CTA 라벨은 seed 콘텐츠 — 사이클 2 백로그) |
+
+### 합의
+
+**verdict: PASS** (5/5)
+
+stretch (이월):
+- impact_unit 3중 default 통일 → 사이클 2
+- worker 시작 시 alembic head 가드 → 사이클 2
+- canonical_hash NOT NULL 0002 마이그레이션 → 사이클 2
+- seed 콘텐츠 페르소나 매칭 정확도 → 사이클 2
+- 헤더 / CTA 카피 강화 (브랜드 톤 가이드 정립 후) → 사이클 2
+
+### gate-verify(COUNCIL→GAP_ANALYSIS)
+
+- artifact-non-empty: PASS (council-feedback.md, R1 5명 + 재검토)
+- drop-tracking: PASS (4 우려 모두 fix 매핑, 5 stretch 사유 명시)
+- next-input-ready: PASS (GAP_ANALYSIS 입력 = 동결 spec.md + 산출물 코드)
+
+verdict: **PASS** — GAP_ANALYSIS 진입.

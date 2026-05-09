@@ -18,14 +18,18 @@
   - 사용자 행동 로그 → 다음 큐레이션 정확도 개선 (피드백 루프)
 - **사이클 종료 조건** (한 사이클 spec acceptance — 매 사이클 spec.md 에 다시 정의):
   - 1차 사이클 예시: docker-compose 로 backend+web+db 가 뜨고 /health 통과 + hello 큐레이션 1건 표시
-- **프로젝트 종료 조건 (STOP)** — 충족 시 ralph 가 새 사이클 진입 차단:
-  - 비용 cap: cycles ≤ 12 (3개월치 가정)
+- **프로젝트 종료 조건 (STOP)** — 충족 시 ralph 가 새 사이클 진입 차단. **agent 자율로 검증 가능한 코드/기능 완성도 기준** (실사용자 데이터 의존 없음):
+  - 비용 cap: cycles ≤ 12
   - 가치 cap (모두 충족 시 STOP):
-    - 7일 연속 큐레이션 발행이 cron 자동 작업으로 끊김 없이 동작
-    - DAU ≥ 1 이 7일 연속 (자발 방문 텔레메트리)
-    - "유용함" 라벨 비율 ≥ 60% (전체 라벨 중, 최근 30일)
-    - 큐레이션 → 실제 행동 전환 ≥ 5건 누적 (자기 보고 또는 외부 링크 클릭)
+    - **콘텐츠**: `/api/feed` 에 큐레이션 카드 ≥ 30건 적재 + 카테고리 ≥ 5개 (정부지원금/부업/절세/부동산/주식 등) 각각 ≥ 3건
+    - **소스 다양성**: 외부 정보 소스 어댑터 ≥ 3개 구현·동작 (RSS / 정부 지원금 API / 시세 API 등 도메인 분산)
+    - **자동화**: daily 큐레이션 발행 작업이 컨테이너 cron 으로 1회 이상 실제 실행 성공 (실제 7일 흐름 불필요, 1회 동작 증명이면 OK)
+    - **품질**: 모든 사이클의 acceptance criteria 누적 통과율 100% (CHECKLIST PASS 가 마지막 사이클까지 깨끗)
+    - **보안 게이트**: events Pydantic 화이트리스트 + 외부 cta_url 검증 + 사용자 데이터 user_id 필터 통합 테스트 통과
+    - **e2e 시뮬레이션**: 헤드리스 브라우저 또는 API 호출로 "카드 노출 → 유용함 라벨 → 외부 링크 클릭 → events 기록" 시나리오 통과 (실사용자 대신 자동 테스트가 사용자 역할)
   - 예외 cap: 사용자가 `/ralph-stop` 명시 호출
+
+> **note**: 위 가치 cap 은 build phase 종료 기준이다. 실사용자 메트릭 (DAU, 유용함 비율, 전환) 은 **STOP 이후 별도 운영 단계** 에서 측정. ralph 의 일은 "운영 시작 가능한 상태로 만들기" 까지.
 
 ## 기술 스택 (이 하네스에서 채택)
 
@@ -37,14 +41,15 @@
 
 ---
 
-## 운영 가정 — ralph-loop 자율 구동
+## 운영 가정 — ralph-loop 자율 구동 (Stop-hook 기반)
 
-이 하네스는 **`ralph-loop` 플러그인이 반복 invoke 한다는 가정**으로 설계됐다. 사람이 매 게이트마다 슬래시 커맨드를 치는 manual 모델이 아니다.
+이 하네스는 **`ralph-loop` 플러그인 (Geoffrey Huntley 의 Ralph Wiggum 기법)** 위에서 돈다. Claude Code 의 Stop hook 이 세션 종료를 가로채서 동일 prompt 를 즉시 재투입 — self-referential 루프.
 
-- **메인 entry**: `/ralph-tick` (= ralph-tick 스킬). ralph-loop 가 매 iteration 마다 호출. tick 1회 = 현재 phase 1 step + gate-verify + status 갱신 후 exit. 다음 tick 이 다음 step.
-- **수동 override**: `/ralph-research-done`, `/ralph-ideation-done`, `/ralph-spec-done`, `/ralph-done` 등은 사람이 자율 진행을 일시 끊고 들어올 때만 사용.
-- **사람 강제 인가 지점**: SPEC 동결. agent 가 spec.md 를 작성해도 `state/cycles/<N>/spec-frozen.flag` 가 없으면 IMPLEMENT 로 진입하지 않는다 (`IMPLEMENT_PENDING_FREEZE` phase 에서 멈춤). 사람이 검토 후 `/ralph-spec-done`.
-- **정지**: `project-stop-check` STOP 판정 → `phase=PROJECT_DONE` → tick 이 noop 으로 종료, ralph-loop 도 cancel 권고. 명시 정지: `/ralph-stop` 또는 `ralph-loop:cancel-ralph`.
+- **메인 entry**: `/ralph-run` — 내부적으로 `/ralph-loop "<tick prompt>" --completion-promise "PROJECT_DONE" --max-iterations 300` 호출.
+- **매 iteration**: ralph-tick 스킬 1회 적용. 종료 시도 → Stop hook 이 같은 prompt 재투입 → 다음 iteration.
+- **종료**: `<promise>PROJECT_DONE</promise>` 출력 (실제 PROJECT_DONE 일 때만), 또는 max-iterations 도달, 또는 `/cancel-ralph`.
+- **사람 강제 인가 지점**: SPEC 동결 (`spec-auto-freeze.flag` 있으면 자동, 없으면 사람이 `/ralph-spec-done`).
+- **수동 override**: `/ralph-tick` 단발, `/ralph-spec-done`, `/ralph-stop`.
 
 ---
 

@@ -11,6 +11,11 @@
   border: 1px solid #1f232b;
 }
 
+.header {
+  display: flex;
+  align-items: center;
+}
+
 .impact {
   font-size: 32px;
   font-weight: 700;
@@ -40,18 +45,93 @@
   line-height: 1.5;
 }
 
+.divider {
+  height: 1px;
+  background: #1f232b;
+  margin: 0;
+}
+
+.labelArea {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.labelPrimary {
+  background: transparent;
+  color: #f5f6fa;
+  border: 1px solid #4ade80;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+}
+
+.labelPrimary:hover {
+  background: rgba(74, 222, 128, 0.1);
+}
+
+.labelPrimary[aria-pressed="true"] {
+  background: #4ade80;
+  color: #0e0f12;
+}
+
+.labelPrimary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.labelPrimary:focus-visible {
+  outline: 2px solid #f5f6fa;
+  outline-offset: 2px;
+}
+
+.labelLinks {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.labelLink {
+  background: transparent;
+  border: none;
+  color: #8b94a3;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 4px 0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.labelLink:hover {
+  color: #cbd2dc;
+}
+
+.labelLink:focus-visible {
+  outline: 2px solid #f5f6fa;
+  outline-offset: 2px;
+}
+
+.labelLink:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .footer {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 8px;
+  justify-content: flex-end;
 }
 
 .badge {
   display: inline-flex;
   align-items: center;
-  padding: 4px 10px;
+  padding: 4px 8px;
   border-radius: 999px;
   background: #1f232b;
   color: #cbd2dc;

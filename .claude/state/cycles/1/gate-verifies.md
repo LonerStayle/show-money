@@ -31,3 +31,21 @@ verdict: PASS — 사람 인가 받음, spec-frozen.flag 생성
 - drop-tracking: PASS (High/Med 12 fix 매핑, Low 5 이월 명시)
 - next-input-ready: PASS (REVIEW_COUNCIL 입력 = spec.md + 코드 + qa-findings.md)
 verdict: PASS
+
+## 2026-05-09T07:23:00Z [REVIEW_COUNCIL → GAP_ANALYSIS] (re-run after C1-C4 fixes)
+- artifact-non-empty: PASS (council-feedback.md addendum, 5/5 PASS)
+- drop-tracking: PASS (C1-C4 fix 매핑, stretch 5건 사유 명시)
+- next-input-ready: PASS (GAP_ANALYSIS 가 spec.md vs 산출물 1:1 대조 가능)
+verdict: PASS
+
+## 2026-05-09T07:26:00Z [GAP_ANALYSIS → CHECKLIST] (after G1 fix)
+- artifact-non-empty: PASS (gaps.md addendum)
+- drop-tracking: PASS (G1 fix, DEFERRED/TRACKING 사유 명시)
+- next-input-ready: PASS (verify-checklist.md 채점 가능)
+verdict: PASS
+
+## 2026-05-09T07:29:00Z [CHECKLIST → CYCLE_DONE] (after L1 fix)
+- artifact-non-empty: PASS
+- drop-tracking: PASS (FAIL 0, UNKNOWN 3 모두 사용자 환경 의존 명시)
+- next-input-ready: PASS
+verdict: PASS

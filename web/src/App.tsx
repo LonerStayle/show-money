@@ -1,9 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
-import { recordClick } from "./api";
+import { recordClick, recordLabel, recordSessionOpen } from "./api";
+import { COPY } from "./copy/ko";
 import { CardSkeleton } from "./components/CardSkeleton";
+import type { LabelKind } from "./components/CurationCard";
 import { CurationCard } from "./components/CurationCard";
 import styles from "./components/CurationCard.module.css";
+import { Toast } from "./components/Toast";
 import type { CurationItem } from "./types";
+
+const SESSION_OPEN_EMITTED_KEY = "show-money-session-open-emitted";
 
 type FeedState =
   | { status: "loading" }
@@ -13,6 +18,17 @@ type FeedState =
 export function App() {
   const [feed, setFeed] = useState<FeedState>({ status: "loading" });
   const [reloadKey, setReloadKey] = useState(0);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof sessionStorage === "undefined") {
+      void recordSessionOpen();
+      return;
+    }
+    if (sessionStorage.getItem(SESSION_OPEN_EMITTED_KEY) === "1") return;
+    sessionStorage.setItem(SESSION_OPEN_EMITTED_KEY, "1");
+    void recordSessionOpen();
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -38,9 +54,21 @@ export function App() {
 
   const retry = useCallback(() => setReloadKey((k) => k + 1), []);
 
+  const handleLabel = useCallback(
+    async (item: CurationItem, label: LabelKind) => {
+      const result = await recordLabel(item, label);
+      if (result.status === 409) {
+        setToastMessage(COPY.TOAST_DUPLICATE_LABEL);
+      } else if (result.status !== 0 && !result.ok) {
+        setToastMessage(COPY.TOAST_LABEL_FAILED);
+      }
+    },
+    [],
+  );
+
   return (
     <main
-      aria-label="오늘의 돈 되는 카드 피드"
+      aria-label={COPY.MAIN_ARIA_LABEL}
       style={{
         padding: 24,
         fontFamily: "system-ui, sans-serif",
@@ -49,11 +77,18 @@ export function App() {
         color: "#f5f6fa",
       }}
     >
-      <h1 style={{ fontSize: 22, marginBottom: 24 }}>show-money — 오늘의 카드</h1>
+      <header style={{ marginBottom: 24 }}>
+        <h1 style={{ fontSize: 22, margin: 0, fontWeight: 700 }}>
+          {COPY.HEADER_TITLE}
+        </h1>
+        <p style={{ fontSize: 14, margin: "4px 0 0", color: "#cbd2dc" }}>
+          {COPY.HEADER_SUBTITLE}
+        </p>
+      </header>
       {feed.status === "loading" && <CardSkeleton />}
       {feed.status === "error" && (
         <div className={styles.empty} role="alert">
-          <p>오늘의 인사이트를 가져오지 못했어요. 잠시 후 다시 시도해주세요.</p>
+          <p>{COPY.ERROR_BODY}</p>
           <button
             type="button"
             className={styles.cta}
@@ -61,27 +96,35 @@ export function App() {
             data-testid="retry-button"
             style={{ marginTop: 12 }}
           >
-            다시 시도
+            {COPY.ERROR_RETRY}
           </button>
         </div>
       )}
       {feed.status === "ready" && feed.items.length === 0 && (
         <div className={styles.empty}>
-          <p>오늘의 인사이트를 가져오고 있어요 — 곧 보여드릴게요.</p>
+          <p>{COPY.EMPTY_STATE_BODY}</p>
           <button
             type="button"
             className={styles.cta}
             onClick={retry}
             style={{ marginTop: 12 }}
           >
-            새로고침
+            {COPY.EMPTY_REFRESH_BUTTON}
           </button>
         </div>
       )}
       {feed.status === "ready" &&
         feed.items.map((item) => (
-          <CurationCard key={item.id} item={item} onCtaClick={recordClick} />
+          <CurationCard
+            key={item.id}
+            item={item}
+            onCtaClick={recordClick}
+            onLabel={handleLabel}
+          />
         ))}
+      {toastMessage !== null && (
+        <Toast message={toastMessage} onDismiss={() => setToastMessage(null)} />
+      )}
     </main>
   );
 }

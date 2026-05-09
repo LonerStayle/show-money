@@ -1,18 +1,20 @@
 import asyncio
 import logging
 
-from app.seed import run as run_seed
+from app.middleware import configure_logging
+from app.scheduler import build_scheduler, start_scheduler
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s [worker] %(message)s")
+configure_logging()
 log = logging.getLogger("worker")
 
 
 async def main() -> None:
-    log.info("worker starting — seed run")
-    inserted = await run_seed()
-    log.info("seed done (inserted=%d) — entering idle loop", inserted)
+    log.info("worker starting — building scheduler")
+    scheduler = build_scheduler()
+    await start_scheduler(scheduler)
+    log.info("worker idle — scheduler running")
     while True:
-        await asyncio.sleep(30)
+        await asyncio.sleep(60)
 
 
 if __name__ == "__main__":

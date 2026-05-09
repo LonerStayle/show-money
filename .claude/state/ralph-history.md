@@ -74,3 +74,115 @@
 - 2026-05-09T07:19:00Z [tick] phase=FIXING_COUNCIL fix=C1 verdict=DONE files=tests/test_acceptance.py(test_ready_alembic _wait_seed + 503 negative test)
 - 2026-05-09T07:41:34Z [stop] verify-pending
 - 2026-05-09T07:20:00Z [tick] phase=FIXING_COUNCIL fix=C2 verdict=DONE files=web/src/App.tsx(remove 상세 + soften copy),web/src/components/CurationCard.tsx(placeholder 톤 전환)
+- 2026-05-09T07:42:03Z [stop] verify-pending
+- 2026-05-09T07:21:00Z [tick] phase=FIXING_COUNCIL fix=C3 verdict=DONE files=web/src/components/{CardSkeleton.module.css(gap 14→16),CurationCard.module.css(footer margin-top removed, badge padding 10→8)}
+- 2026-05-09T07:46:42Z [stop] verify-pending
+- 2026-05-09T07:22:00Z [tick] phase=FIXING_COUNCIL fix=C4 verdict=DONE files=app/events_writer.py(new),app/main.py(POST /api/events delegates to write_event)
+- 2026-05-09T07:51:15Z [stop] verify-pending
+- 2026-05-09T07:23:00Z [tick] phase=FIXING_COUNCIL→REVIEW_COUNCIL(re)→GAP_ANALYSIS verdict=PASS reason=all-council-fixed
+- 2026-05-09T07:51:56Z [stop] verify-pending
+- 2026-05-09T07:24:00Z [tick] phase=GAP_ANALYSIS verdict=GAPS critical=1 deferred=12 tracking=3 next=FIXING_GAP
+- 2026-05-09T07:53:48Z [stop] verify-pending
+- 2026-05-09T07:25:00Z [tick] phase=FIXING_GAP fix=G1 verdict=DONE files=app/middleware.py(new RequestIdMiddleware+configure_logging),app/main.py(wire middleware+logging)
+- 2026-05-09T07:54:15Z [stop] verify-pending
+- 2026-05-09T07:26:00Z [tick] phase=FIXING_GAP→GAP_ANALYSIS(re)→CHECKLIST verdict=PASS
+- 2026-05-09T07:54:55Z [stop] verify-pending
+- 2026-05-09T07:27:00Z [tick] phase=CHECKLIST verdict=FAIL pass=18 fail=1 unknown=3 next=FIXING_CHECK reason=L1-smoke-deploy-TODO
+- 2026-05-09T07:57:03Z [stop] verify-pending
+- 2026-05-09T07:28:00Z [tick] phase=FIXING_CHECK fix=L1 verdict=DONE files=.claude/scripts/{deploy.sh(docker compose up),smoke-test.sh(curl /health /ready /api/feed /web + db SELECT 1)}
+- 2026-05-09T07:58:24Z [stop] verify-pending
+- 2026-05-09T07:29:00Z [tick] phase=FIXING_CHECK→CHECKLIST(re)→CYCLE_DONE verdict=PASS pass=19 fail=0 unknown=3
+- 2026-05-09T07:59:11Z [stop] verify-pending
+- 2026-05-09T07:30:00Z [tick] phase=CYCLE_DONE stop-check=CONTINUE cost=1/12 value-cap=0/4 next=user-invoke-ralph-cycle-start
+- 2026-05-09T08:00:37Z [stop] verify-pending
+- 2026-05-09T07:31:00Z [tick] phase=CYCLE_DONE→NOT_STARTED reason=stop-check-CONTINUE next-tick=auto-cycle-start
+- 2026-05-09T08:01:14Z [stop] verify-pending
+- 2026-05-09T07:32:00Z [tick] phase=NOT_STARTED→RESEARCH cycle=2 (auto cycle-start)
+- 2026-05-09T08:01:40Z [stop] verify-pending
+- 2026-05-09T07:33:00Z [tick] phase=RESEARCH cycle=2 artifact=research.md verdict=PASS gate=research
+- 2026-05-09T08:03:33Z [stop] verify-pending
+- 2026-05-09T07:34:00Z [tick] phase=IDEATION→SPEC cycle=2 verdict=PASS gate=ideation
+- 2026-05-09T08:06:33Z [stop] verify-pending
+- 2026-05-09T07:35:00Z [tick] phase=SPEC→IMPLEMENT_PENDING_FREEZE cycle=2 verdict=PASS gate=spec auto-freeze=enabled
+- 2026-05-09T08:08:52Z [stop] verify-pending
+- 2026-05-09T08:09:39Z [stop] verify-pending
+- 2026-05-09T07:36:00Z [auto-freeze] spec-frozen cycle=2 reason=spec-auto-freeze.flag-present
+- 2026-05-09T07:36:00Z [tick] phase=IMPLEMENT_PENDING_FREEZE→IMPLEMENT cycle=2 verdict=PASS
+- 2026-05-09T08:10:04Z [stop] verify-pending
+- 2026-05-09T07:37:00Z [tick] phase=IMPLEMENT step=plan-creation cycle=2 file=cycles/2/plan.md (S1-S11 + AC matrix)
+- 2026-05-09T08:11:45Z [stop] verify-pending
+- 2026-05-09T07:38:00Z [tick] phase=IMPLEMENT step=S1 cycle=2 verdict=DONE files=alembic/versions/0002_label_dedup_index.py
+- 2026-05-09T08:12:13Z [stop] verify-pending
+- 2026-05-09T07:39:00Z [tick] phase=IMPLEMENT step=S2 cycle=2 verdict=DONE files=app/sources/{__init__,base,seed_adapter}.py,app/curation/{__init__,upsert}.py,app/seed.py(thin wrapper)
+- 2026-05-09T08:16:33Z [stop] verify-pending
+- 2026-05-09T07:40:00Z [tick] phase=IMPLEMENT step=S4(S3-prereq) cycle=2 verdict=DONE files=app/schemas.py(discriminated union 4 types + ANON_USER_ID_RE),app/events_writer.py(label dedup 24h),app/main.py(409 EventDuplicateError)
+- 2026-05-09T08:17:38Z [stop] verify-pending
+- 2026-05-09T07:41:00Z [tick] phase=IMPLEMENT step=S3 cycle=2 verdict=DONE files=app/scheduler.py(new APScheduler+catch-up),app/worker.py(rewrite use scheduler),pyproject.toml(+apscheduler)
+- 2026-05-09T08:18:27Z [stop] verify-pending
+- 2026-05-09T07:42:00Z [tick] phase=IMPLEMENT step=S5 cycle=2 verdict=DONE files=web/src/{session.ts(new),api.ts(rewrite + recordSessionOpen + recordLabel),App.tsx(emit session_open once per tab)}
+- 2026-05-09T08:19:14Z [stop] verify-pending
+- 2026-05-09T07:43:00Z [tick] phase=IMPLEMENT step=S6 cycle=2 verdict=DONE files=web/src/components/{CurationCard.module.css(label area + divider + header), CurationCard.tsx(rewrite + label 3-btn + category header)}
+- 2026-05-09T08:20:04Z [stop] verify-pending
+- 2026-05-09T07:44:00Z [tick] phase=IMPLEMENT step=S7 cycle=2 verdict=DONE files=web/src/components/{Toast.tsx,Toast.module.css}(new),web/src/App.tsx(handleLabel + Toast wire — 409 -> 이미 평가했어요)
+- 2026-05-09T08:20:47Z [stop] verify-pending
+- 2026-05-09T07:45:00Z [tick] phase=IMPLEMENT step=S8 cycle=2 verdict=DONE files=tests/test_acceptance.py(+test_post_event_accepts_curation_item_click_with_cta_url) note=cta_url payload field 이미 S4에서 추가됨, 회귀 테스트만 보강
+- 2026-05-09T08:21:31Z [stop] verify-pending
+- 2026-05-09T07:46:00Z [tick] phase=IMPLEMENT step=S9 cycle=2 verdict=DONE files=tests/test_cycle2_acceptance.py(new — 11 tests AC-2.1~2.8),Makefile(test+test-local 디렉토리 전체로 확장)
+- 2026-05-09T08:22:25Z [stop] verify-pending
+- 2026-05-09T07:47:00Z [tick] phase=IMPLEMENT→QA_REVIEW cycle=2 verdict=PASS reason=S1-S9-done S10/S11-stretch-skipped
+- 2026-05-09T08:23:01Z [stop] verify-pending
+- 2026-05-09T07:48:00Z [tick] phase=QA_REVIEW→FIXING_QA cycle=2 verdict=ISSUES ac_fail=1(H1) high=1 med=5 low=3
+- 2026-05-09T08:24:34Z [stop] verify-pending
+- 2026-05-09T07:49:00Z [tick] phase=FIXING_QA fix=H1+H2+H3+H4 cycle=2 verdict=DONE files=app/events_writer.py(rewrite — astext == str(item_id), NULL-safe user_id, top-level imports),app/schemas.py(re top-level)
+- 2026-05-09T08:25:22Z [stop] verify-pending
+- 2026-05-09T07:50:00Z [tick] phase=FIXING_QA→QA_REVIEW(re)→REVIEW_COUNCIL cycle=2 verdict=PASS reason=H1-H4-fixed H5-H6-cycle3
+- 2026-05-09T08:26:01Z [stop] verify-pending
+- 2026-05-09T07:51:00Z [tick] phase=REVIEW_COUNCIL→GAP_ANALYSIS cycle=2 verdict=PASS 6/6
+- 2026-05-09T08:27:09Z [stop] verify-pending
+- 2026-05-09T07:52:00Z [tick] phase=GAP_ANALYSIS→CHECKLIST cycle=2 verdict=PASS critical=0 deferred=8 tracking=3
+- 2026-05-09T08:28:23Z [stop] verify-pending
+- 2026-05-09T07:53:00Z [tick] phase=CHECKLIST→CYCLE_DONE cycle=2 verdict=PASS pass=19 fail=0 unknown=3
+- 2026-05-09T08:29:25Z [stop] verify-pending
+- 2026-05-09T07:54:00Z [tick] phase=CYCLE_DONE cycle=2 stop-check=CONTINUE cost=2/12 value-cap=0/4(infra-only) next-tick=NOT_STARTED→cycle3
+- 2026-05-09T08:30:57Z [stop] verify-pending
+- 2026-05-09T07:55:00Z [tick] phase=CYCLE_DONE→NOT_STARTED cycle=2 reason=stop-check-CONTINUE next-tick=auto-cycle3-start
+- 2026-05-09T08:31:13Z [stop] verify-pending
+- 2026-05-09T07:56:00Z [tick] phase=NOT_STARTED→RESEARCH cycle=3 (auto cycle-start)
+- 2026-05-09T08:31:48Z [stop] verify-pending
+- 2026-05-09T07:57:00Z [tick] phase=RESEARCH→IDEATION cycle=3 verdict=PASS gate=research
+- 2026-05-09T08:33:33Z [stop] verify-pending
+- 2026-05-09T07:58:30Z [tick] phase=IDEATION cycle=3 partial=ideas.md draft (self-synth) gate-verify=BLOCKED-by-policy reason=integrity-needs-real-persona-dispatch next-tick=dispatch-personas
+- 2026-05-09T08:35:35Z [stop] verify-pending
+- 2026-05-09T07:59:00Z [tick] phase=IDEATION→SPEC cycle=3 verdict=PASS gate=ideation real-dispatch=pm,dev,marketer,qa
+- 2026-05-09T08:38:21Z [stop] verify-pending
+- 2026-05-09T08:00:00Z [tick] phase=SPEC→IMPLEMENT_PENDING_FREEZE cycle=3 verdict=PASS gate=spec auto-freeze=enabled
+- 2026-05-09T08:53:30Z [stop] verify-pending
+- 2026-05-09T08:01:00Z [auto-freeze] spec-frozen cycle=3 reason=spec-auto-freeze.flag-present
+- 2026-05-09T08:01:00Z [tick] phase=IMPLEMENT_PENDING_FREEZE→IMPLEMENT cycle=3 verdict=PASS
+- 2026-05-09T08:53:55Z [stop] verify-pending
+- 2026-05-09T08:02:00Z [tick] phase=IMPLEMENT step=plan-creation cycle=3 file=cycles/3/plan.md (S1-S10 + AC matrix, S11 stretch)
+- 2026-05-09T08:55:41Z [stop] verify-pending
+- 2026-05-09T08:03:00Z [tick] phase=IMPLEMENT step=S1 cycle=3 verdict=DONE files=web/src/copy/ko.ts(new 14 keys + CATEGORY),web/src/types.ts(re-export),web/src/components/CurationCard.tsx(COPY/CATEGORY refs),web/src/App.tsx(header subtitle + COPY refs),seeds/hello_curation.json(cta_label updated)
+- 2026-05-09T08:56:48Z [stop] verify-pending
+- 2026-05-09T08:04:00Z [tick] phase=IMPLEMENT step=S2 cycle=3 verdict=DONE files=docs/copy-guide.md(new — 어휘/톤/형식/이모지 1-rule + 상태별 가이드 + 사이클 4+ 확장)
+- 2026-05-09T08:57:47Z [stop] verify-pending
+- 2026-05-09T08:05:00Z [tick] phase=IMPLEMENT step=S3 cycle=3 verdict=DONE files=Dockerfile.python(multi-stage builder/runtime + non-root appuser UID 1000 + tests/ 제외),Dockerfile.test(new — runtime 위에 [dev] + tests/ COPY),Makefile(test-build/test target rewritten + tunnel target)
+- 2026-05-09T08:58:39Z [stop] verify-pending
+- 2026-05-09T08:06:00Z [tick] phase=IMPLEMENT step=S4 cycle=3 verdict=DONE files=.env.example(+DART_API_KEY+ALLOWED_ORIGINS),app/config.py(dart_api_key|None+allowed_origins+allowed_origins_list property) note=.gitignore 이미 .env 포함 — 멱등
+- 2026-05-09T08:59:13Z [stop] verify-pending
+- 2026-05-09T08:08:00Z [tick] phase=IMPLEMENT step=S5 cycle=3 verdict=DONE files=app/sources/dart_adapter.py(new — DART_WHITELIST 5 type + httpx 10s + asyncio.wait_for 15s + MAX_ITEMS_PER_RUN 30 + Q1/Q2/Q3 가드),app/scheduler.py(_build_default_adapters: dart_api_key 있으면 DartAdapter 추가)
+- 2026-05-09T09:01:47Z [stop] verify-pending
+- 2026-05-09T09:02:13Z [stop] verify-pending
+- 2026-05-09T09:03:10Z [stop] verify-pending
+- 2026-05-09T09:46:00Z [stop] verify-pending
+- 2026-05-09T09:50:04Z [stop] verify-pending
+- 2026-05-09T09:53:18Z [stop] verify-pending
+- 2026-05-09T09:53:43Z [stop] verify-pending
+- 2026-05-09T09:56:36Z [stop] verify-pending
+- 2026-05-09T10:03:21Z [stop] verify-pending
+- 2026-05-09T10:11:39Z [stop] verify-pending
+- 2026-05-09T10:17:02Z [stop] verify-pending
+- 2026-05-09T10:23:20Z [stop] verify-pending
+- 2026-05-09T10:36:41Z [stop] verify-pending
+- 2026-05-09T10:38:18Z [stop] verify-pending
+- 2026-05-09T10:39:02Z [stop] verify-pending

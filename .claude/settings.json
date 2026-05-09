@@ -40,7 +40,12 @@
       "Bash(tail:*)",
       "Bash(wc:*)",
       "Bash(alembic:*)",
-      "Bash(echo:*)"
+      "Bash(echo:*)",
+      "Edit(.claude/state/**)",
+      "Write(.claude/state/**)",
+      "Edit(.claude/config/**)",
+      "Write(.claude/config/**)",
+      "Bash(bash ~/.claude/plugins/cache/claude-plugins-official/ralph-loop/*/scripts/setup-ralph-loop.sh:*)"
     ],
     "ask": [
       "Bash(sudo:*)",

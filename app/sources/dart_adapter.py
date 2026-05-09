@@ -1,0 +1,175 @@
+"""DartAdapter — DART OpenAPI 공시 → NormalizedItem 변환.
+
+cycle 3 — fetch + 5 type 화이트리스트 + 인라인 template 변환. cycle 4 RSS 합류
+시 3 레이어 (Client/Filter/Normalizer) 분리 검토 (council ideas A1 보류).
+
+화이트리스트 5 type (research §1.2): 자사주 매입 / 배당 / 무상증자 / 합병 / 신사업 진출.
+DART 공시 type ID (`pblntfTy`) 별 매핑 — DART 문서 https://opendart.fss.or.kr/intro/main.do
+참조해 cycle 4 에서 정확 ID 확정 (현재 placeholder).
+
+QA 가드 (council ideas Q1-Q3):
+- Q1 timeout: httpx 10s + asyncio.wait_for 15s 이중
+- Q2 schema 변경 silent drop 방어 — 필수 필드 누락 시 skip + ERROR 로깅
+- Q3 rate limit / API 키 미설정 시 silent skip
+"""
+import asyncio
+import logging
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from typing import Any
+
+import httpx
+
+from app.sources.base import NormalizedItem, SourceAdapter
+
+log = logging.getLogger("dart_adapter")
+
+DART_LIST_URL = "https://opendart.fss.or.kr/api/list.json"
+DART_DOC_URL = "https://dart.fss.or.kr/dsaf001/main.do"
+
+HTTP_TIMEOUT_SECONDS = 10.0
+TOTAL_TIMEOUT_SECONDS = 15.0
+MAX_ITEMS_PER_RUN = 30
+
+
+@dataclass(frozen=True)
+class _DartType:
+    """공시 type 화이트리스트 항목.
+
+    `pblntf_detail_ty` 는 DART API 의 공시상세유형 코드 (cycle 4 정확화).
+    `template` 은 raw 공시 dict → 카드 title/body 변환 ko 템플릿.
+    """
+
+    code: str
+    label: str
+    title_template: str
+    body_template: str
+
+
+DART_WHITELIST: tuple[_DartType, ...] = (
+    _DartType(
+        code="A001",  # 주요사항보고서 — 자기주식 취득
+        label="자사주 매입",
+        title_template="{corp_name} 자사주 매입 결정",
+        body_template="자사주 매입 = 주가 부양 신호. 공시 원문 확인 권장.",
+    ),
+    _DartType(
+        code="A002",  # 주요사항보고서 — 배당 결정
+        label="배당",
+        title_template="{corp_name} 배당 결정",
+        body_template="배당금 지급 결정 공시. 배당 기준일/지급일 원문 참조.",
+    ),
+    _DartType(
+        code="A003",  # 주요사항보고서 — 무상증자
+        label="무상증자",
+        title_template="{corp_name} 무상증자 결정",
+        body_template="무상증자 = 주식 수 증가 + 주가 조정. 권리락 확인 필요.",
+    ),
+    _DartType(
+        code="A004",  # 합병 결정
+        label="합병",
+        title_template="{corp_name} 합병 관련 공시",
+        body_template="합병 결정/계약 공시. 합병 비율 + 기준일 원문 확인.",
+    ),
+    _DartType(
+        code="A005",  # 신규사업 / 사업양수도
+        label="신사업 진출",
+        title_template="{corp_name} 신사업 관련 공시",
+        body_template="사업 영역 확장 공시. 사업 내용 + 투자 규모 원문 참조.",
+    ),
+)
+_WHITELIST_CODES = {t.code: t for t in DART_WHITELIST}
+
+
+def _doc_url(rcept_no: str) -> str:
+    return f"{DART_DOC_URL}?rcpNo={rcept_no}"
+
+
+def _parse_published_at(raw: dict[str, Any]) -> datetime:
+    """`rcept_dt` 필드는 'YYYYMMDD' 문자열 — UTC midnight 으로 정규화."""
+    raw_date = str(raw.get("rcept_dt", ""))
+    if len(raw_date) == 8 and raw_date.isdigit():
+        return datetime(
+            int(raw_date[:4]),
+            int(raw_date[4:6]),
+            int(raw_date[6:8]),
+            tzinfo=timezone.utc,
+        )
+    return datetime.now(tz=timezone.utc)
+
+
+def _to_item(raw: dict[str, Any], dart_type: _DartType) -> NormalizedItem | None:
+    """DART raw 공시 → NormalizedItem. 필수 필드 누락 시 None."""
+    corp_name = raw.get("corp_name")
+    rcept_no = raw.get("rcept_no")
+    if not corp_name or not rcept_no:
+        log.error("DART item missing required fields: %s", raw)
+        return None
+    return NormalizedItem(
+        source_id="dart",
+        title=dart_type.title_template.format(corp_name=corp_name),
+        body=dart_type.body_template,
+        category="investment",
+        impact_amount=None,  # 공시 raw 에서 정량 추출은 cycle 4 LLM 에서
+        impact_unit="KRW",
+        cta_label="공시 원문 보기",
+        cta_url=_doc_url(rcept_no),
+        published_at=_parse_published_at(raw),
+    )
+
+
+class DartAdapter(SourceAdapter):
+    source_id: str = "dart"
+
+    def __init__(self, api_key: str | None) -> None:
+        self.api_key = api_key
+
+    async def fetch(self) -> list[NormalizedItem]:
+        if not self.api_key:
+            log.warning("DART_API_KEY 미설정 — adapter skip")
+            return []
+
+        try:
+            raw_items = await asyncio.wait_for(
+                self._fetch_raw(), timeout=TOTAL_TIMEOUT_SECONDS
+            )
+        except asyncio.TimeoutError:
+            log.exception("DART fetch outer timeout (%ds)", TOTAL_TIMEOUT_SECONDS)
+            return []
+        except Exception:
+            log.exception("DART fetch failed")
+            return []
+
+        out: list[NormalizedItem] = []
+        for raw in raw_items[:MAX_ITEMS_PER_RUN]:
+            code = str(raw.get("pblntf_detail_ty") or raw.get("pblntf_ty") or "")
+            dart_type = _WHITELIST_CODES.get(code)
+            if dart_type is None:
+                continue
+            item = _to_item(raw, dart_type)
+            if item is not None:
+                out.append(item)
+        log.info("DART fetch: total=%d whitelisted=%d", len(raw_items), len(out))
+        return out
+
+    async def _fetch_raw(self) -> list[dict[str, Any]]:
+        async with httpx.AsyncClient(timeout=HTTP_TIMEOUT_SECONDS) as client:
+            resp = await client.get(
+                DART_LIST_URL,
+                params={
+                    "crtfc_key": self.api_key,
+                    "page_count": str(MAX_ITEMS_PER_RUN),
+                    "sort": "date",
+                    "sort_mth": "desc",
+                },
+            )
+            resp.raise_for_status()
+            data = resp.json()
+        if data.get("status") not in ("000", None):
+            log.error("DART API error: status=%s message=%s", data.get("status"), data.get("message"))
+            return []
+        items = data.get("list") or []
+        if not isinstance(items, list):
+            log.error("DART response 'list' field is not a list: %r", type(items))
+            return []
+        return items
