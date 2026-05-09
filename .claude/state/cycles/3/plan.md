@@ -83,7 +83,7 @@
 - 검증: AC-3.5, AC-3.6.
 - 의존: S5 (어댑터)
 
-## S7 [ ] — `app/curation/upsert.py` bulk SELECT 변경
+## S7 [x] — `app/curation/upsert.py` bulk SELECT 변경
 
 - 수정: `app/curation/upsert.py` `upsert_items`:
   - source_id 별 그룹화 → `SELECT canonical_hash FROM curation_items WHERE source_id=:s AND canonical_hash IN (:hashes)` 1회
@@ -92,14 +92,14 @@
 - 검증: AC-3.12. 100건 처리 < 5s (사용자 환경).
 - 의존: 없음 (cycle 2 의 단순 루프 → bulk 로 교체, 결과 동일)
 
-## S8 [ ] — CORS + slowapi rate-limit
+## S8 [x] — CORS + slowapi rate-limit
 
 - 추가: `slowapi>=0.1.9` to `pyproject.toml`
 - 수정: `app/main.py` — `CORSMiddleware` 추가 (`settings.allowed_origins.split(",")`) + `Limiter` 인스턴스 + `@limiter.limit("60/minute")` on `POST /api/events`
 - 검증: AC-3.11.
 - 의존: S4 (allowed_origins env)
 
-## S9 [ ] — `Makefile` `tunnel` 타깃 + `README.md` 배포 가이드
+## S9 [x] — `Makefile` `tunnel` 타깃 + `README.md` 배포 가이드
 
 - 수정: `Makefile` — `tunnel` 타깃: `cloudflared tunnel --url http://localhost:5173`
 - 수정: `README.md` — 배포 가이드 섹션:
@@ -110,7 +110,7 @@
 - 검증: AC-3.10.
 - 의존: 없음
 
-## S10 [ ] — cycle 3 acceptance 테스트 + cycle 1+2 회귀
+## S10 [x] — cycle 3 acceptance 테스트 + cycle 1+2 회귀
 
 - 생성: `tests/test_cycle3_acceptance.py`:
   - test_dart_adapter_skip_when_no_key (AC-3.2)

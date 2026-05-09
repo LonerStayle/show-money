@@ -186,3 +186,10 @@
 - 2026-05-09T10:36:41Z [stop] verify-pending
 - 2026-05-09T10:38:18Z [stop] verify-pending
 - 2026-05-09T10:39:02Z [stop] verify-pending
+- 2026-05-09T10:53:57Z [stop] verify-pending
+- 2026-05-09T11:30:00Z [tick] phase=IMPLEMENT step=S7 cycle=3 verdict=DONE driver=js-super-subagent-driven-development files=app/curation/upsert.py(bulk SELECT canonical_hash IN — N+1 차단, source_id grouping, early return 0),tests/test_cycle3_acceptance.py(test_upsert_bulk_no_n_plus_1) commit=505fb36
+- 2026-05-09T11:35:00Z [tick] phase=IMPLEMENT step=S8 cycle=3 verdict=DONE driver=js-super-subagent-driven-development files=pyproject.toml(slowapi>=0.1.9),app/main.py(CORSMiddleware allowed_origins_list + slowapi Limiter 60/min/IP),tests/test_cycle3_acceptance.py(test_rate_limit_429_after_60_per_minute PASS) commit=8c2a839
+- 2026-05-09T11:40:00Z [tick] phase=IMPLEMENT step=S9 cycle=3 verdict=DONE driver=js-super-subagent-driven-development files=README.md(배포 가이드 4-step + cloudflared install + ALLOWED_ORIGINS 갱신 안내) note=Makefile tunnel target은 baseline에 이미 존재 commit=e0eb57b
+- 2026-05-09T11:45:00Z [tick] phase=IMPLEMENT step=S10 cycle=3 verdict=DONE driver=js-super-subagent-driven-development files=tests/test_cycle3_acceptance.py(7 신규 테스트 - dart adapter 3 + schema 2 + DB-dependent 2 SKIP),.claude/scripts/smoke-test.sh(multi-stage tests/ 제외 + UID=1000 + CORS preflight 검증) verdict_detail=6_PASS/2_SKIP_DB/1_pre-existing_FAIL_DB commit=d44ef58
+- 2026-05-09T11:50:00Z [tick] phase=IMPLEMENT step=batch-log cycle=3 verdict=DONE files=docs/features/2026-05-09-cycle3/cycle3-implementation-plan.md(CH-20260509-004 batch entry tasks 7..10) commit=13f5f1e
+- 2026-05-09T11:50:30Z [tick] phase=IMPLEMENT cycle=3 verdict=ALL_STEPS_DONE note=plan.md S1~S10 모두 [x]. 다음 tick 또는 /ralph-done 호출 시 phase=QA_REVIEW 전환. js-super 워크플로 산출물 docs/features/2026-05-09-cycle3/ 3개 파일 + CH-001~004 chain 박힘.
