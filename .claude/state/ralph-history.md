@@ -246,3 +246,5 @@
 - 2026-05-09T15:15:00Z [tick] phase=IMPLEMENT step=S3 cycle=4 verdict=DONE files=app/sources/_filter.py(whitelist_filter+max_items),app/sources/_normalize.py(to_normalized_item+cta_url/title/body_검증),tests/test_cycle4_acceptance.py(5_tests_filter_3+normalize_3) note=헬퍼만_추출_S4가_dart_adapter_refactor_시점에_합류 next=S4_dart_adapter_3layer_refactor
 - 2026-05-09T12:00:31Z [stop] verify-pending
 - 2026-05-09T15:30:00Z [tick] phase=IMPLEMENT step=S4 cycle=4 verdict=DONE files=app/sources/dart_adapter.py(asyncio/httpx_제거+http_get_json+whitelist_filter_위임+_fetch_raw_method유지),tests/test_cycle4_acceptance.py(2_tests:uses_http_get_json+contract_preserved) note=cycle3_dart_3tests_monkeypatch_호환_유지 next=S5_curation/normalize.py_chokepoint
+- 2026-05-09T12:02:16Z [stop] verify-pending
+- 2026-05-09T15:45:00Z [tick] phase=IMPLEMENT step=S5 cycle=4 verdict=DONE files=app/curation/normalize.py(normalize_cta_url+summary+category_chokepoint),app/curation/upsert.py(_validate_cta_url_위임),tests/test_cycle4_acceptance.py(6_tests) note=cycle1_chokepoint_강화_path_traversal까지_차단 next=S6_gov24_adapter_+scheduler_합류
