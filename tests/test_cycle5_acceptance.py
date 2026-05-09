@@ -25,3 +25,77 @@ def test_settings_has_rss_feeds_field():
     s = Settings()
     assert hasattr(s, "rss_feeds")
     assert s.rss_feeds == ""  # default empty
+
+
+# ---- AC-5.1 ~ 5.3: RssAdapter ------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_rss_adapter_skip_when_no_feeds(caplog):
+    """AC-5.1: feeds 빈 list → silent skip + warning."""
+    import logging
+    from app.sources.rss_adapter import RssAdapter
+    adapter = RssAdapter(feeds=[])
+    with caplog.at_level(logging.WARNING):
+        items = await adapter.fetch()
+    assert items == []
+    assert any("RSS_FEEDS" in r.message for r in caplog.records)
+
+
+def test_parse_rss_feeds_format():
+    from app.sources.rss_adapter import parse_rss_feeds, RssFeed
+
+    raw = "https://kostat.go.kr/rss|economy|kosis,https://nts.go.kr/rss|tax_saving|nts"
+    feeds = parse_rss_feeds(raw)
+    assert len(feeds) == 2
+    assert feeds[0] == RssFeed("https://kostat.go.kr/rss", "economy", "kosis")
+    assert feeds[1] == RssFeed("https://nts.go.kr/rss", "tax_saving", "nts")
+
+
+def test_parse_rss_feeds_skips_invalid():
+    from app.sources.rss_adapter import parse_rss_feeds
+    # 형식 위반 — | 2개 미만
+    feeds = parse_rss_feeds("invalid_token,https://valid.com/rss|economy|src")
+    assert len(feeds) == 1
+    assert feeds[0].source_id_suffix == "src"
+
+
+@pytest.mark.asyncio
+async def test_rss_adapter_kosis_fixture_economy(monkeypatch):
+    """AC-5.2: KOSIS fixture 5 entries → economy category NormalizedItem."""
+    from pathlib import Path
+    from app.sources import rss_adapter as rss_mod
+    from app.sources.rss_adapter import RssAdapter, RssFeed
+
+    fixture = Path(__file__).parent / "fixtures" / "rss" / "kosis.xml"
+    parsed = __import__("feedparser").parse(str(fixture))
+
+    def fake_fetch(url):
+        return list(parsed.entries)
+
+    monkeypatch.setattr(rss_mod, "_fetch_entries", fake_fetch)
+    items = await RssAdapter([RssFeed("dummy", "economy", "kosis")]).fetch()
+    assert len(items) == 5
+    assert all(i.source_id == "rss_kosis" for i in items)
+    assert all(i.category == "economy" for i in items)
+    assert all(i.cta_url.startswith("https://") for i in items)
+
+
+@pytest.mark.asyncio
+async def test_rss_adapter_nts_fixture_tax_saving(monkeypatch):
+    """AC-5.3: 국세청 fixture 5 entries → tax_saving category."""
+    from pathlib import Path
+    from app.sources import rss_adapter as rss_mod
+    from app.sources.rss_adapter import RssAdapter, RssFeed
+
+    fixture = Path(__file__).parent / "fixtures" / "rss" / "nts.xml"
+    parsed = __import__("feedparser").parse(str(fixture))
+
+    def fake_fetch(url):
+        return list(parsed.entries)
+
+    monkeypatch.setattr(rss_mod, "_fetch_entries", fake_fetch)
+    items = await RssAdapter([RssFeed("dummy", "tax_saving", "nts")]).fetch()
+    assert len(items) == 5
+    assert all(i.source_id == "rss_nts" for i in items)
+    assert all(i.category == "tax_saving" for i in items)

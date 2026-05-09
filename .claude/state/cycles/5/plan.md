@@ -26,7 +26,7 @@
 - 검증: AC-5.4
 - 의존: 없음
 
-## S3 [ ] — app/sources/rss_adapter.py 신규 (G5)
+## S3 [x] — app/sources/rss_adapter.py 신규 (G5)
 
 - 생성: `app/sources/rss_adapter.py`:
   - `@dataclass(frozen=True) class RssFeed: url, category, source_id_suffix`
