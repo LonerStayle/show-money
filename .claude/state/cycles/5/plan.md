@@ -51,7 +51,7 @@
 - 검증: AC-5.7 (앞부분 — backend 검증 X, frontend 가 V4 응답 사용)
 - 의존: 없음 (cycle 4 V4 그대로)
 
-## S6 [ ] — web/src StreakBadge.tsx + useStats.ts (V3 part 2)
+## S6 [x] — web/src StreakBadge.tsx + useStats.ts (V3 part 2)
 
 - 생성: `web/src/hooks/useStats.ts` — `/api/stats` fetch hook (5 분 polling)
 - 생성: `web/src/components/StreakBadge.tsx` — `streak_days >= 3` 시 `{n}일 연속 발행` 노출

@@ -132,3 +132,18 @@ def test_streak_days_reused_from_v4_stats():
     fields = StatsResponse.model_fields
     assert "streak_days" in fields, "V4 StatsResponse must expose streak_days for V3 reuse"
     assert fields["streak_days"].annotation is int
+
+
+# ---- AC-5.7 frontend: StreakBadge / useStats files exist -------------------
+
+
+def test_streak_badge_files_present():
+    """frontend StreakBadge + useStats 파일 존재 (TS 컴파일 검증은 사용자 환경)."""
+    from pathlib import Path
+    repo_root = Path(__file__).parent.parent
+    assert (repo_root / "web/src/hooks/useStats.ts").exists()
+    assert (repo_root / "web/src/components/StreakBadge.tsx").exists()
+    assert (repo_root / "web/src/components/StreakBadge.module.css").exists()
+    # streak_days 임계값 명시 (3) — 회귀 차단
+    badge = (repo_root / "web/src/components/StreakBadge.tsx").read_text()
+    assert "MIN_STREAK_TO_SHOW = 3" in badge
