@@ -53,7 +53,7 @@
 - 검증: AC-4.1, AC-4.8
 - 의존: S2, S3, S5
 
-## S7 [ ] — `uv.lock` 생성 + Dockerfile builder `uv sync --frozen` (V1)
+## S7 [x] — `uv.lock` 생성 + Dockerfile builder `uv sync --frozen` (V1)
 
 - 실행: `uv lock` (사용자 환경에서 1회) → 결과 `uv.lock` 커밋
 - 수정: `Dockerfile.python` builder stage — `uv pip install --system ".[dev]"` → `uv sync --frozen --all-extras --no-cache` 또는 동등 (lock 강제)

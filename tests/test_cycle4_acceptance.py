@@ -318,3 +318,24 @@ async def test_scheduler_includes_gov24_when_key_set(monkeypatch):
     source_ids = {a.source_id for a in adapters}
     assert "gov24" in source_ids
     assert "seed" in source_ids
+
+
+# ---- AC-4.6: uv.lock 존재 + Dockerfile uv sync --frozen ---------------------
+
+
+def test_uv_lock_in_repo():
+    """uv.lock 이 repo 루트에 존재 + 비어있지 않음."""
+    from pathlib import Path
+    repo_root = Path(__file__).parent.parent
+    lock = repo_root / "uv.lock"
+    assert lock.exists(), "uv.lock missing — run `uv lock` and commit"
+    assert lock.stat().st_size > 1024, f"uv.lock too small ({lock.stat().st_size} bytes)"
+
+
+def test_dockerfile_uses_frozen_sync():
+    """Dockerfile.python builder stage 가 uv sync --frozen 사용."""
+    from pathlib import Path
+    repo_root = Path(__file__).parent.parent
+    dockerfile = (repo_root / "Dockerfile.python").read_text()
+    assert "uv.lock" in dockerfile, "Dockerfile must COPY uv.lock"
+    assert "uv sync --frozen" in dockerfile, "Dockerfile builder must use `uv sync --frozen`"
