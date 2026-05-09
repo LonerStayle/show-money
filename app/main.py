@@ -1,0 +1,81 @@
+from fastapi import FastAPI, HTTPException, Response, status
+from pydantic import ValidationError
+from sqlalchemy import func, select, text
+
+from app import metrics
+from app.db import SessionLocal
+from app.models import CurationItem, Event
+from app.schemas import CurationItemOut, EventIn
+
+app = FastAPI(title="show-money", version="0.1.0")
+
+
+@app.get("/health")
+async def health(response: Response) -> dict[str, str]:
+    try:
+        async with SessionLocal() as session:
+            await session.execute(text("SELECT 1"))
+        return {"db": "ok"}
+    except Exception:
+        response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+        return {"db": "down"}
+
+
+@app.get("/ready")
+async def ready(response: Response) -> dict[str, object]:
+    try:
+        async with SessionLocal() as session:
+            version = (
+                await session.execute(text("SELECT version_num FROM alembic_version"))
+            ).scalar_one_or_none()
+            if version is None:
+                response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+                return {"alembic": "missing"}
+            count = (
+                await session.execute(select(func.count()).select_from(CurationItem))
+            ).scalar_one()
+            if count == 0:
+                response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+                return {
+                    "alembic": version,
+                    "curation_items": 0,
+                    "reason": "seed_not_loaded",
+                }
+            return {"alembic": version, "curation_items": count}
+    except Exception as exc:
+        response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+        return {"alembic": "error", "detail": str(exc)}
+
+
+@app.get("/metrics")
+async def get_metrics() -> dict[str, int]:
+    return metrics.snapshot()
+
+
+@app.get("/api/feed", response_model=list[CurationItemOut])
+async def feed() -> list[CurationItem]:
+    async with SessionLocal() as session:
+        result = await session.execute(
+            select(CurationItem).order_by(CurationItem.published_at.desc()).limit(10)
+        )
+        return list(result.scalars().all())
+
+
+@app.post("/api/events", status_code=status.HTTP_201_CREATED)
+async def post_event(raw: dict) -> dict[str, int]:
+    try:
+        event = EventIn.model_validate(raw)
+    except ValidationError as exc:
+        metrics.inc("schema_validation_errors_total")
+        raise HTTPException(status_code=422, detail=exc.errors()) from exc
+
+    async with SessionLocal() as session:
+        row = Event(
+            event_type=event.event_type,
+            payload=event.payload.model_dump(),
+            user_id=event.user_id,
+        )
+        session.add(row)
+        await session.commit()
+        await session.refresh(row)
+        return {"id": row.id}

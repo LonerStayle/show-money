@@ -1,8 +1,8 @@
 # ralph status
 
 cycle: 1
-phase: IMPLEMENT
-last_gate_verify: 2026-05-09T06:55:00Z SPEC→IMPLEMENT PASS (user-approved)
+phase: FIXING_COUNCIL
+last_council: 2026-05-09T07:18:00Z REVISE 4/5 priorities=C1,C2,C3,C4
 last_qa: none
 last_council: none
 fail_streak: 0

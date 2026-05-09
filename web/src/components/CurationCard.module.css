@@ -1,0 +1,88 @@
+.card {
+  background: #14161b;
+  color: #f5f6fa;
+  border-radius: 12px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 480px;
+  margin: 0 auto;
+  border: 1px solid #1f232b;
+}
+
+.impact {
+  font-size: 32px;
+  font-weight: 700;
+  color: #4ade80;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.impactPlaceholder {
+  font-size: 13px;
+  font-weight: 500;
+  color: #8b94a3;
+  letter-spacing: -0.01em;
+}
+
+.title {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0;
+  color: #f5f6fa;
+}
+
+.body {
+  font-size: 14px;
+  color: #cbd2dc;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #1f232b;
+  color: #cbd2dc;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.cta {
+  background: #4ade80;
+  color: #0e0f12;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.cta:hover {
+  background: #22c55e;
+}
+
+.cta:focus-visible {
+  outline: 2px solid #f5f6fa;
+  outline-offset: 2px;
+}
+
+.empty {
+  text-align: center;
+  padding: 48px 24px;
+  color: #8b94a3;
+  font-size: 14px;
+}

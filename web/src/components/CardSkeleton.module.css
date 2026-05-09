@@ -1,0 +1,44 @@
+.skeleton {
+  background: #14161b;
+  border: 1px solid #1f232b;
+  border-radius: 12px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.line {
+  display: block;
+  height: 14px;
+  background: linear-gradient(90deg, #1f232b 0%, #2a2f3a 50%, #1f232b 100%);
+  background-size: 200% 100%;
+  border-radius: 6px;
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.lineImpact {
+  height: 32px;
+  width: 60%;
+}
+
+.lineTitle {
+  height: 18px;
+  width: 85%;
+}
+
+.lineBody {
+  height: 14px;
+  width: 95%;
+}
+
+@keyframes pulse {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}

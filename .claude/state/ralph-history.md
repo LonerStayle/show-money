@@ -24,3 +24,53 @@
 - 2026-05-09T06:55:00Z [user-approved] spec-frozen cycle=1
 - 2026-05-09T06:55:00Z [tick] phase=IMPLEMENT_PENDING_FREEZE→IMPLEMENT verdict=PASS gate=spec-freeze
 - 2026-05-09T07:11:55Z [stop] verify-pending
+- 2026-05-09T06:56:00Z [tick] phase=IMPLEMENT step=plan-creation verdict=PASS file=cycles/1/plan.md
+- 2026-05-09T07:14:58Z [stop] verify-pending
+- 2026-05-09T06:57:00Z [tick] phase=IMPLEMENT step=S1 verdict=DONE files=pyproject,app/{main,worker,__init__},Dockerfile.{python,web},docker-compose.yml,web/{package.json,index.html,vite.config.ts,tsconfig.json,src/{main,App}.tsx},.{dockerignore,env.example}
+- 2026-05-09T07:15:59Z [stop] verify-pending
+- 2026-05-09T06:58:00Z [tick] phase=IMPLEMENT step=S2 verdict=DONE files=app/{config,db,models}.py,alembic.ini,alembic/{env.py,script.py.mako,versions/0001_init.py},docker-compose.yml(updated),Dockerfile.python(updated)
+- 2026-05-09T07:16:51Z [stop] verify-pending
+- 2026-05-09T06:59:00Z [tick] phase=IMPLEMENT step=S3 verdict=DONE files=app/main.py(rewrite)
+- 2026-05-09T07:17:54Z [stop] verify-pending
+- 2026-05-09T07:00:00Z [tick] phase=IMPLEMENT step=S4 verdict=DONE files=seeds/hello_curation.json,app/seed.py,app/worker.py(updated),Dockerfile.python(seeds copy),docker-compose.yml(worker depends on api)
+- 2026-05-09T07:19:05Z [stop] verify-pending
+- 2026-05-09T07:01:00Z [tick] phase=IMPLEMENT step=S5 verdict=DONE files=app/schemas.py,app/main.py(append /api/feed)
+- 2026-05-09T07:19:55Z [stop] verify-pending
+- 2026-05-09T07:02:00Z [tick] phase=IMPLEMENT step=S6 verdict=DONE files=app/schemas.py(EventIn+CurationItemClickPayload),app/metrics.py(new),app/main.py(POST /api/events + /metrics)
+- 2026-05-09T07:21:02Z [stop] verify-pending
+- 2026-05-09T07:03:00Z [tick] phase=IMPLEMENT step=S7 verdict=DONE files=web/src/{types,App}.tsx,web/src/components/{CurationCard.tsx,CurationCard.module.css}
+- 2026-05-09T07:22:06Z [stop] verify-pending
+- 2026-05-09T07:04:00Z [tick] phase=IMPLEMENT step=S8 verdict=DONE files=web/src/api.ts(new),web/src/App.tsx(wire onCtaClick)
+- 2026-05-09T07:22:54Z [stop] verify-pending
+- 2026-05-09T07:05:00Z [tick] phase=IMPLEMENT step=S9 verdict=DONE files=app/seed.py(_validate_cta_url + ALLOWED_URL_PREFIXES)
+- 2026-05-09T07:24:04Z [stop] verify-pending
+- 2026-05-09T07:06:00Z [tick] phase=IMPLEMENT step=S10 verdict=DONE files=tests/{__init__.py,conftest.py,test_acceptance.py},Makefile,Dockerfile.python([dev]+tests COPY)
+- 2026-05-09T07:06:01Z [tick] phase=IMPLEMENT→QA_REVIEW verdict=PASS reason=all-S1-S10-done
+- 2026-05-09T07:25:14Z [stop] verify-pending
+- 2026-05-09T07:07:00Z [tick] phase=QA_REVIEW→FIXING_QA verdict=ISSUES file=qa-findings.md ac_fail=3 high=5 med=7 low=5
+- 2026-05-09T07:28:30Z [stop] verify-pending
+- 2026-05-09T07:08:00Z [tick] phase=FIXING_QA fix=F1 verdict=DONE files=app/seed.py(canonical_hash + idempotent key swap)
+- 2026-05-09T07:29:01Z [stop] verify-pending
+- 2026-05-09T07:09:00Z [tick] phase=FIXING_QA fix=F2 verdict=DONE files=app/main.py(/ready uses func.count + 503 on zero)
+- 2026-05-09T07:29:51Z [stop] verify-pending
+- 2026-05-09T07:10:00Z [tick] phase=FIXING_QA fix=F3 verdict=DONE files=app/metrics.py(remove threading.Lock + add cycle-2 tracker comment)
+- 2026-05-09T07:30:47Z [stop] verify-pending
+- 2026-05-09T07:11:00Z [tick] phase=FIXING_QA fix=F4 verdict=DONE files=web/src/components/CardSkeleton.{tsx,module.css},web/src/App.tsx(use CardSkeleton on loading)
+- 2026-05-09T07:31:55Z [stop] verify-pending
+- 2026-05-09T07:12:00Z [tick] phase=FIXING_QA fix=F5+F12 verdict=DONE files=web/src/App.tsx(user-friendly error+retry+main aria-label)
+- 2026-05-09T07:33:09Z [stop] verify-pending
+- 2026-05-09T07:13:00Z [tick] phase=FIXING_QA fix=F6 verdict=DONE files=alembic/versions/0001_init.py(events_type_time_idx DESC)
+- 2026-05-09T07:33:50Z [stop] verify-pending
+- 2026-05-09T07:14:00Z [tick] phase=FIXING_QA fix=F7 verdict=DONE files=web/src/api.ts(sendBeacon primary + fetch fallback)
+- 2026-05-09T07:34:45Z [stop] verify-pending
+- 2026-05-09T07:15:00Z [tick] phase=FIXING_QA fix=F8+F11 verdict=DONE files=app/seed.py(_normalize_impact),web/src/components/CurationCard.{tsx,module.css}(placeholder when impact<=0)
+- 2026-05-09T07:36:08Z [stop] verify-pending
+- 2026-05-09T07:16:00Z [tick] phase=FIXING_QA fix=F9+F10 verdict=DONE files=app/schemas.py(item_id:PositiveInt),web/src/components/CurationCard.tsx(aria-label new-tab hint)
+- 2026-05-09T07:36:54Z [stop] verify-pending
+- 2026-05-09T07:17:00Z [tick] phase=FIXING_QA→QA_REVIEW(re)→REVIEW_COUNCIL verdict=PASS reason=all-high-med-fixed
+- 2026-05-09T07:38:25Z [stop] verify-pending
+- 2026-05-09T07:18:00Z [tick] phase=REVIEW_COUNCIL→FIXING_COUNCIL verdict=REVISE 4/5 priorities=C1,C2,C3,C4
+- 2026-05-09T07:40:50Z [stop] verify-pending
+- 2026-05-09T07:19:00Z [tick] phase=FIXING_COUNCIL fix=C1 verdict=DONE files=tests/test_acceptance.py(test_ready_alembic _wait_seed + 503 negative test)
+- 2026-05-09T07:41:34Z [stop] verify-pending
+- 2026-05-09T07:20:00Z [tick] phase=FIXING_COUNCIL fix=C2 verdict=DONE files=web/src/App.tsx(remove 상세 + soften copy),web/src/components/CurationCard.tsx(placeholder 톤 전환)

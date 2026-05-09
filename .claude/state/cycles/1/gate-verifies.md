@@ -25,3 +25,9 @@ verdict: PASS — 사람 인가 대기 (IMPLEMENT_PENDING_FREEZE)
 - drop-tracking: PASS (★★★ 6/6 채택 유지)
 - next-input-ready: PASS (IMPLEMENT 플래너 입력 = AC + data model + 컴포넌트 경계 + 픽스처 위치 모두 존재)
 verdict: PASS — 사람 인가 받음, spec-frozen.flag 생성
+
+## 2026-05-09T07:17:00Z [QA_REVIEW → REVIEW_COUNCIL] (re-review after fixes)
+- artifact-non-empty: PASS (qa-findings.md addendum, AC 9/9 PASS, 12 fixes logged)
+- drop-tracking: PASS (High/Med 12 fix 매핑, Low 5 이월 명시)
+- next-input-ready: PASS (REVIEW_COUNCIL 입력 = spec.md + 코드 + qa-findings.md)
+verdict: PASS
