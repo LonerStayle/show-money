@@ -58,7 +58,7 @@
 - 검증: AC-5.7
 - 의존: 없음 (V4 stats 그대로)
 
-## S7 [ ] — ko.ts STREAK_BADGE + App.tsx 헤더 마운트 (V3 part 3)
+## S7 [x] — ko.ts STREAK_BADGE + App.tsx 헤더 마운트 (V3 part 3)
 
 - 수정: `web/src/copy/ko.ts` — `STREAK_BADGE: "{n}일 연속 발행"` 키 추가
 - 수정: `web/src/App.tsx` — 헤더에 `<StreakBadge />` 마운트 + `useStats()` 사용

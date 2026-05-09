@@ -23,14 +23,26 @@ export const COPY = {
   TOAST_LABEL_FAILED: "평가 저장에 실패했어요. 잠시 후 다시 시도해주세요.",
   EMPTY_REFRESH_BUTTON: "새로고침",
   MAIN_ARIA_LABEL: "오늘의 돈 되는 카드 피드",
+  // Cycle 5 V3 — StreakBadge. {n} 자리는 streak_days 정수로 치환.
+  STREAK_BADGE: "{n}일 연속 발행",
 } as const;
 
 export const CATEGORY: Record<
-  "government_grant" | "side_income" | "tax" | "investment",
+  | "government_grant"
+  | "side_income"
+  | "tax"
+  | "investment"
+  | "youth_policy"
+  | "economy"
+  | "tax_saving",
   string
 > = {
   government_grant: "정부 지원금",
   side_income: "부업",
   tax: "절세",
   investment: "투자",
+  // Cycle 4+5 — 추가 카테고리.
+  youth_policy: "청년 정책",
+  economy: "경제 동향",
+  tax_saving: "절세 가이드",
 };

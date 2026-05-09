@@ -147,3 +147,31 @@ def test_streak_badge_files_present():
     # streak_days 임계값 명시 (3) — 회귀 차단
     badge = (repo_root / "web/src/components/StreakBadge.tsx").read_text()
     assert "MIN_STREAK_TO_SHOW = 3" in badge
+
+
+# ---- AC-5.7 frontend: ko.ts STREAK_BADGE + App.tsx StreakBadge 마운트 ------
+
+
+def test_ko_ts_has_streak_badge_key():
+    from pathlib import Path
+    repo_root = Path(__file__).parent.parent
+    ko = (repo_root / "web/src/copy/ko.ts").read_text()
+    assert "STREAK_BADGE:" in ko
+    assert "{n}일 연속 발행" in ko
+
+
+def test_ko_ts_has_5_categories():
+    """AC-5.6 일부: ko.ts CATEGORY 가 5+ 카테고리 매핑 보유."""
+    from pathlib import Path
+    repo_root = Path(__file__).parent.parent
+    ko = (repo_root / "web/src/copy/ko.ts").read_text()
+    for cat in ("government_grant", "investment", "youth_policy", "economy", "tax_saving"):
+        assert f'{cat}:' in ko, f"missing category in ko.ts CATEGORY: {cat}"
+
+
+def test_app_tsx_mounts_streak_badge():
+    from pathlib import Path
+    repo_root = Path(__file__).parent.parent
+    app = (repo_root / "web/src/App.tsx").read_text()
+    assert "import { StreakBadge }" in app
+    assert "<StreakBadge />" in app

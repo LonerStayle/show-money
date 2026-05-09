@@ -5,6 +5,7 @@ import { CardSkeleton } from "./components/CardSkeleton";
 import type { LabelKind } from "./components/CurationCard";
 import { CurationCard } from "./components/CurationCard";
 import styles from "./components/CurationCard.module.css";
+import { StreakBadge } from "./components/StreakBadge";
 import { Toast } from "./components/Toast";
 import type { CurationItem } from "./types";
 
@@ -78,8 +79,9 @@ export function App() {
       }}
     >
       <header style={{ marginBottom: 24 }}>
-        <h1 style={{ fontSize: 22, margin: 0, fontWeight: 700 }}>
-          {COPY.HEADER_TITLE}
+        <h1 style={{ fontSize: 22, margin: 0, fontWeight: 700, display: "flex", alignItems: "baseline" }}>
+          <span>{COPY.HEADER_TITLE}</span>
+          <StreakBadge />
         </h1>
         <p style={{ fontSize: 14, margin: "4px 0 0", color: "#cbd2dc" }}>
           {COPY.HEADER_SUBTITLE}
