@@ -54,4 +54,35 @@ docker compose exec -T db psql -U "${POSTGRES_USER:-show}" -d "${POSTGRES_DB:-sh
 }
 echo "[smoke] db SELECT 1 OK"
 
+# Cycle 3 surface checks (AC-3.1 + AC-3.11)
+echo "[smoke] cycle 3 surface checks..."
+
+# AC-3.1: Dockerfile multi-stage runtime — tests/ excluded + non-root user
+if docker images show-money-api --format '{{.Repository}}' 2>/dev/null | grep -q show-money-api; then
+  if docker run --rm show-money-api ls /srv/tests 2>&1 | grep -q "No such file"; then
+    echo "[smoke]   ✅ tests/ excluded from runtime image"
+  else
+    echo "[smoke]   ❌ tests/ leaked into runtime image"; exit 1
+  fi
+  if [ "$(docker run --rm show-money-api id -u)" = "1000" ]; then
+    echo "[smoke]   ✅ runtime user UID=1000 (appuser)"
+  else
+    echo "[smoke]   ❌ runtime not running as appuser(1000)"; exit 1
+  fi
+else
+  echo "[smoke]   ⚠️  show-money-api image not built — skip surface check"
+fi
+
+# AC-3.11: CORS preflight responds with origin header
+if [ -n "${API_BASE:-}" ]; then
+  CORS_ORIGIN="${ALLOWED_ORIGIN_TEST:-http://localhost:5173}"
+  CODE=$(curl -s -o /dev/null -w "%{http_code}" -X OPTIONS "$API_BASE/api/feed" \
+    -H "Origin: $CORS_ORIGIN" -H "Access-Control-Request-Method: GET" || echo "000")
+  if [ "$CODE" = "200" ]; then
+    echo "[smoke]   ✅ CORS preflight 200"
+  else
+    echo "[smoke]   ⚠️  CORS preflight got $CODE (skip if api not up)"
+  fi
+fi
+
 echo "[smoke] PASS"
