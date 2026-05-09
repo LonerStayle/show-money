@@ -1,9 +1,9 @@
 # ralph status
 
 cycle: 4
-phase: RESEARCH
+phase: IDEATION
 last_council: 2026-05-09T13:35:00Z PASS 3/3 (cycle 3, 2차 재검수 — C1/C2/C3 fix 검증 완료, V1-V8 cycle 4 이월 합의)
-last_gate_verify: 2026-05-09T13:55:00Z CHECKLIST→CYCLE_DONE PASS (cycle 3, PASS 13 / USER_VERIFY 4 / PARTIAL 2 / DEFERRED 4 / FAIL 0)
+last_gate_verify: 2026-05-09T14:10:00Z RESEARCH→IDEATION PASS (cycle 4, research.md 7 섹션 + 외부 소스 후보 3 + e2e 도구 비교 + 측정 가설 + 위험 4 + IDEATION 핵심 질문 4)
 last_cycle_done: 2026-05-09T14:00:00Z cycle 3 closed CONTINUE → cycle 4 RESEARCH
 last_stop_check: 2026-05-09T14:00:00Z CONTINUE (cost 3/12, value cap 2/6 PASS — CHECKLIST+보안 / 1 INFRA / 3 FAIL — 카드/어댑터/e2e cycle 4 본질) cycle 4 진입
 last_stop_check: 2026-05-09T07:54:00Z CONTINUE (cost 2/12)
