@@ -250,3 +250,5 @@
 - 2026-05-09T15:45:00Z [tick] phase=IMPLEMENT step=S5 cycle=4 verdict=DONE files=app/curation/normalize.py(normalize_cta_url+summary+category_chokepoint),app/curation/upsert.py(_validate_cta_url_위임),tests/test_cycle4_acceptance.py(6_tests) note=cycle1_chokepoint_강화_path_traversal까지_차단 next=S6_gov24_adapter_+scheduler_합류
 - 2026-05-09T12:03:23Z [stop] verify-pending
 - 2026-05-09T16:00:00Z [tick] phase=IMPLEMENT step=S6 cycle=4 verdict=DONE files=app/sources/gov24_adapter.py(Gov24Adapter+3-layer+normalize_chokepoint+silent_skip),app/scheduler.py(_build_default_adapters+Gov24Adapter),app/config.py(gov24_api_key),.env.example(GOV24_API_KEY+발급안내),tests/test_cycle4_acceptance.py(3_tests:skip+filters_5_items+scheduler_includes_gov24) note=어댑터_≥3_STOP_충족 next=S7_uv.lock+Dockerfile_sync_frozen
+- 2026-05-09T12:05:22Z [stop] verify-pending
+- 2026-05-09T16:15:00Z [tick] phase=IMPLEMENT step=S7 cycle=4 verdict=DONE files=uv.lock(uv_0.9.29_45_packages_185KB),Dockerfile.python(uv.lock_COPY+uv_sync_--frozen_--all-extras),tests/test_cycle4_acceptance.py(2_tests:lock_exists+frozen_in_dockerfile) note=builder_stage_lock_누락시_빌드_실패 next=S8_/api/stats_엔드포인트_6_지표
