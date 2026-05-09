@@ -1,7 +1,12 @@
-from fastapi import FastAPI, HTTPException, Response, status
+from fastapi import FastAPI, HTTPException, Request, Response, status
+from fastapi.middleware.cors import CORSMiddleware
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from slowapi.util import get_remote_address
 from sqlalchemy import func, select, text
 
 from app import metrics
+from app.config import Settings
 from app.db import SessionLocal
 from app.events_writer import EventDuplicateError, EventValidationError, write_event
 from app.middleware import RequestIdMiddleware, configure_logging
@@ -9,9 +14,21 @@ from app.models import CurationItem
 from app.schemas import CurationItemOut
 
 configure_logging()
+settings = Settings()
 
 app = FastAPI(title="show-money", version="0.1.0")
 app.add_middleware(RequestIdMiddleware)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.allowed_origins_list,
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["*"],
+)
+
+limiter = Limiter(key_func=get_remote_address)
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 
 @app.get("/health")
@@ -66,7 +83,8 @@ async def feed() -> list[CurationItem]:
 
 
 @app.post("/api/events", status_code=status.HTTP_201_CREATED)
-async def post_event(raw: dict) -> dict[str, int]:
+@limiter.limit("60/minute")
+async def post_event(request: Request, raw: dict) -> dict[str, int]:
     try:
         event_id = await write_event(
             event_type=raw.get("event_type", ""),

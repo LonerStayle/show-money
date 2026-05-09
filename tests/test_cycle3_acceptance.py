@@ -54,3 +54,26 @@ async def test_upsert_bulk_no_n_plus_1():
     async with SessionLocal() as s:
         await s.execute(delete(CurationItem).where(CurationItem.source_id == "bulk_test"))
         await s.commit()
+
+
+# ---- AC-3.11 ---------------------------------------------------------------
+
+
+def test_rate_limit_429_after_60_per_minute():
+    """61st POST /api/events returns 429 (slowapi 60/min/IP)."""
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    # raise_server_exceptions=False so that DB-unavailable 500s don't crash
+    # the test client — we only care about the 429 from the rate limiter.
+    client = TestClient(app, raise_server_exceptions=False)
+    body = {"event_type": "session_open", "payload": {}}
+    statuses = []
+    for _ in range(61):
+        r = client.post("/api/events", json=body)
+        statuses.append(r.status_code)
+
+    assert any(s == 429 for s in statuses), f"expected at least one 429, got {set(statuses)}"
+    # First 60 should be 201/409/422/500 (not 429) — limiter allows first 60
+    first_60 = statuses[:60]
+    assert 429 not in first_60, f"unexpected 429 in first 60: indexes {[i for i,s in enumerate(first_60) if s==429]}"
