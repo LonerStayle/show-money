@@ -1,7 +1,7 @@
 # ralph status
 
 cycle: 5
-phase: SPEC
+phase: IMPLEMENT_PENDING_FREEZE
 last_council: 2026-05-09T17:50:00Z PASS 3/3 (cycle 4)
 last_gate_verify: 2026-05-09T18:10:00Z CHECKLIST→CYCLE_DONE PASS (cycle 4, PASS 14 / USER_VERIFY 4 / PARTIAL 2 / DEFERRED 4 / FAIL 0)
 last_qa: 2026-05-09T17:40:00Z PASS (2차 재검수, AC PASS 8/UNKNOWN 2/FAIL 0)
