@@ -1,9 +1,17 @@
 #!/usr/bin/env bash
-# 원칙 6: 배포 후 최소 동작 확인 (e.g. curl / health check).
-# 통과하면 ralph 루프 진입 허용.
+# show-money smoke — deploy.sh 후 최소 동작 확인.
+# 통과 시 사이클 진입 허용.
 
 set -euo pipefail
 
-echo "[smoke] TODO: 이 하네스의 smoke 검증을 여기 채워라."
-echo "[smoke] 예) curl -fsS https://<deployed-url>/health"
+# TODO 1: backend 헬스 — curl -fsS http://localhost:8000/health | grep ok
+# TODO 2: web 응답 — curl -fsS -o /dev/null http://localhost:5173
+# TODO 3: db 연결 — docker exec ... psql -c 'SELECT 1'
+# TODO 4: 아래 주석 해제
+
+# curl -fsS http://localhost:8000/health | grep -q '"status":"ok"' || { echo "[smoke] backend health FAIL"; exit 1; }
+# curl -fsS -o /dev/null http://localhost:5173 || { echo "[smoke] web FAIL"; exit 1; }
+# echo "[smoke] PASS"
+
+echo "[smoke] TODO: backend /health, web 응답, db 연결 검증을 채워라."
 exit 1

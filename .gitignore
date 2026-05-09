@@ -1,0 +1,34 @@
+# macOS
+.DS_Store
+
+# OS / editor
+.idea/
+*.swp
+*.swo
+
+# logs / temp
+*.log
+*.tmp
+
+# env / secrets
+.env
+.env.*
+!.env.example
+
+# python (FastAPI 작업 시)
+__pycache__/
+*.pyc
+.venv/
+.uv/
+
+# node (React 작업 시)
+node_modules/
+.npm/
+.pnpm-store/
+
+# ralph 런타임 아티팩트 (자동 생성, 커밋 대상 아님)
+.claude/scheduled_tasks.lock
+.claude/state/verify-pending.flag
+
+# handoff (세션 간 임시 메모)
+HANDOFF.md

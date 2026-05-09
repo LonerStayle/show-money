@@ -5,12 +5,46 @@
 
 ---
 
-## 도메인 (TODO: 이 하네스 고유 정보)
+## 도메인
 
-- 무엇을 자동화하는가: TODO
-- 입력: TODO
-- 산출물: TODO
-- 종료 조건 (DONE 정의): TODO
+- **무엇을 자동화하는가**: 사용자에게 **돈이 되는 정보**(투자 기회, 시장 트렌드, 부업/사이드 인컴 소스, 절세/정부 지원금, 마케팅·창업 인사이트)를 외부 소스에서 능동적으로 수집·큐레이션·요약해 매일 보여주는 정보 흡수 플랫폼. 단순 가계부(과거 기록)를 넘어 "다음에 어떻게 돈을 벌고/아낄 것인가" 의 액션 가이드가 본질.
+- **입력**:
+  - 사용자 프로필 — 관심사 태그, 소득 구조, 리스크 성향, 보유 자산 카테고리
+  - 외부 정보 소스 — 뉴스/공시 RSS, 커뮤니티(예: 디스코드/X/레딧 큐레이션), 정부 지원금 API, 부동산/주식/환율 시세 API
+  - 사용자 피드백 — 큐레이션된 항목에 대한 "유용/무용/이미 알고 있음" 라벨
+- **산출물**:
+  - 일일/주간 개인 맞춤 큐레이션 피드 (각 항목: 요약 1줄 + 정량 임팩트 추정 + 액션 아이템 + 출처)
+  - 카테고리별 트렌드 대시보드 (지표 변화·소스 분포)
+  - 사용자 행동 로그 → 다음 큐레이션 정확도 개선 (피드백 루프)
+- **사이클 종료 조건** (한 사이클 spec acceptance — 매 사이클 spec.md 에 다시 정의):
+  - 1차 사이클 예시: docker-compose 로 backend+web+db 가 뜨고 /health 통과 + hello 큐레이션 1건 표시
+- **프로젝트 종료 조건 (STOP)** — 충족 시 ralph 가 새 사이클 진입 차단:
+  - 비용 cap: cycles ≤ 12 (3개월치 가정)
+  - 가치 cap (모두 충족 시 STOP):
+    - 7일 연속 큐레이션 발행이 cron 자동 작업으로 끊김 없이 동작
+    - DAU ≥ 1 이 7일 연속 (자발 방문 텔레메트리)
+    - "유용함" 라벨 비율 ≥ 60% (전체 라벨 중, 최근 30일)
+    - 큐레이션 → 실제 행동 전환 ≥ 5건 누적 (자기 보고 또는 외부 링크 클릭)
+  - 예외 cap: 사용자가 `/ralph-stop` 명시 호출
+
+## 기술 스택 (이 하네스에서 채택)
+
+- Backend: Python + uv + FastAPI + SQLAlchemy
+- Web Frontend: React (Vite)
+- Database: Postgres
+- 정보 수집 워커: Python (별도 worker process, FastAPI 와 같은 코드베이스)
+- 배포: 일단 docker-compose 단일 호스트 → 안정화 후 클라우드 이전 검토
+
+---
+
+## 운영 가정 — ralph-loop 자율 구동
+
+이 하네스는 **`ralph-loop` 플러그인이 반복 invoke 한다는 가정**으로 설계됐다. 사람이 매 게이트마다 슬래시 커맨드를 치는 manual 모델이 아니다.
+
+- **메인 entry**: `/ralph-tick` (= ralph-tick 스킬). ralph-loop 가 매 iteration 마다 호출. tick 1회 = 현재 phase 1 step + gate-verify + status 갱신 후 exit. 다음 tick 이 다음 step.
+- **수동 override**: `/ralph-research-done`, `/ralph-ideation-done`, `/ralph-spec-done`, `/ralph-done` 등은 사람이 자율 진행을 일시 끊고 들어올 때만 사용.
+- **사람 강제 인가 지점**: SPEC 동결. agent 가 spec.md 를 작성해도 `state/cycles/<N>/spec-frozen.flag` 가 없으면 IMPLEMENT 로 진입하지 않는다 (`IMPLEMENT_PENDING_FREEZE` phase 에서 멈춤). 사람이 검토 후 `/ralph-spec-done`.
+- **정지**: `project-stop-check` STOP 판정 → `phase=PROJECT_DONE` → tick 이 noop 으로 종료, ralph-loop 도 cancel 권고. 명시 정지: `/ralph-stop` 또는 `ralph-loop:cancel-ralph`.
 
 ---
 
