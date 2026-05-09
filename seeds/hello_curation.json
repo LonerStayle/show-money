@@ -9,5 +9,27 @@
     "cta_label": "정보 확인하기 →",
     "cta_url": "https://www.gov.kr/portal/main",
     "published_at": "2026-05-09T00:00:00+00:00"
+  },
+  {
+    "source_id": "seed",
+    "title": "청년 월세 지원 (수도권 만 19~34세)",
+    "body": "수도권 거주 무주택 청년 대상 월 20만원 × 12개월 월세 지원. 가구 소득 중위 60% 이하 우선.",
+    "category": "government_grant",
+    "impact_amount": "240000",
+    "impact_unit": "KRW",
+    "cta_label": "신청 안내 보기 →",
+    "cta_url": "https://www.gov.kr/portal/service/serviceInfo/PTR000050321",
+    "published_at": "2026-05-09T00:00:00+00:00"
+  },
+  {
+    "source_id": "seed",
+    "title": "청년 도약계좌 (정부 매칭 자산 형성)",
+    "body": "만 19~34세 청년 대상 5년 적립식 자산 형성. 월 70만원 한도 적립 + 정부 매칭 + 비과세.",
+    "category": "government_grant",
+    "impact_amount": "700000",
+    "impact_unit": "KRW",
+    "cta_label": "도약계좌 안내 →",
+    "cta_url": "https://www.gov.kr/portal/service/serviceInfo/PTR000050322",
+    "published_at": "2026-05-09T00:00:00+00:00"
   }
 ]

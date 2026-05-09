@@ -5,7 +5,7 @@
 
 ---
 
-## S1 [ ] — seeds/hello_curation.json 확장 (G6, AC-6.1)
+## S1 [x] — seeds/hello_curation.json 확장 (G6, AC-6.1)
 
 - 수정: `seeds/hello_curation.json` — 기존 청년 창업 1건 + 청년 월세 1건 + 청년 도약계좌 1건 = 3 카드. 모두 `category="government_grant"` + 각각 distinct title/cta_url/impact_amount.
 - 검증: cycle 1 의 seed_adapter 가 동일 schema (NormalizedItem) 처리. 코드 변경 0.
