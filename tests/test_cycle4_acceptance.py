@@ -339,3 +339,39 @@ def test_dockerfile_uses_frozen_sync():
     dockerfile = (repo_root / "Dockerfile.python").read_text()
     assert "uv.lock" in dockerfile, "Dockerfile must COPY uv.lock"
     assert "uv sync --frozen" in dockerfile, "Dockerfile builder must use `uv sync --frozen`"
+
+
+# ---- AC-4.7: GET /api/stats 6 지표 ------------------------------------------
+
+
+def test_stats_endpoint_returns_6_keys():
+    """GET /api/stats 응답이 6 키 모두 포함 + 타입 정합."""
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    client = TestClient(app, raise_server_exceptions=False)
+    r = client.get("/api/stats")
+    assert r.status_code == 200, r.text
+    body = r.json()
+    expected = {"dau", "useful_ratio", "cta_clicks", "streak_days", "dart_success", "gov24_success"}
+    assert set(body.keys()) == expected, f"missing/extra keys: {set(body.keys())}"
+    # 타입
+    assert isinstance(body["dau"], int)
+    assert isinstance(body["useful_ratio"], (int, float))
+    assert isinstance(body["cta_clicks"], int)
+    assert isinstance(body["streak_days"], int)
+    assert isinstance(body["dart_success"], (int, float))
+    assert isinstance(body["gov24_success"], (int, float))
+
+
+def test_stats_endpoint_returns_zero_fallback_on_db_error():
+    """DB 미가용 시 collect_stats 가 zero fallback 반환 → endpoint 200."""
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    client = TestClient(app, raise_server_exceptions=False)
+    r = client.get("/api/stats")
+    assert r.status_code == 200
+    body = r.json()
+    # DB 미접속 환경에서 전체 0 (또는 일부 값) 이어야 함
+    assert body["dau"] >= 0

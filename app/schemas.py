@@ -22,6 +22,16 @@ class CurationItemOut(BaseModel):
     published_at: datetime
 
 
+# Cycle 4 V4 (AC-4.7): /api/stats 응답.
+class StatsResponse(BaseModel):
+    dau: int
+    useful_ratio: float  # 0.0 ~ 1.0
+    cta_clicks: int
+    streak_days: int
+    dart_success: float
+    gov24_success: float
+
+
 # --- Event payloads ---
 
 

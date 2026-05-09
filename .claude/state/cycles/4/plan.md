@@ -61,7 +61,7 @@
 - 검증: AC-4.6. lock 누락 시 빌드 실패 검증 → `tests/test_cycle4_acceptance.py:test_uv_lock_in_repo` (Path 존재 검증)
 - 의존: 없음 (S1-S6 의 의존성 변동 후 lock 재생성)
 
-## S8 [ ] — `GET /api/stats` 엔드포인트 (V4)
+## S8 [x] — `GET /api/stats` 엔드포인트 (V4)
 
 - 수정: `app/main.py` — `@app.get("/api/stats", response_model=StatsResponse)` + `@limiter.limit("60/minute")` (rate-limit 적용)
 - 수정: `app/schemas.py` — `class StatsResponse(BaseModel): dau, useful_ratio, cta_clicks, streak_days, dart_success, gov24_success`

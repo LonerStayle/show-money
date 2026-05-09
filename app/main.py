@@ -11,7 +11,8 @@ from app.db import SessionLocal
 from app.events_writer import EventDuplicateError, EventValidationError, write_event
 from app.middleware import RequestIdMiddleware, configure_logging
 from app.models import CurationItem
-from app.schemas import CurationItemOut
+from app.schemas import CurationItemOut, StatsResponse
+from app.stats import collect_stats
 
 configure_logging()
 settings = Settings()
@@ -80,6 +81,15 @@ async def feed() -> list[CurationItem]:
             select(CurationItem).order_by(CurationItem.published_at.desc()).limit(10)
         )
         return list(result.scalars().all())
+
+
+@app.get("/api/stats", response_model=StatsResponse)
+@limiter.limit("60/minute")
+async def get_stats(request: Request) -> StatsResponse:
+    """Cycle 4 V4 (AC-4.7) — 6 지표 SQL 집계 (DAU / 유용함 / cta_click /
+    streak / dart_success / gov24_success). DB 미가용 시 모든 값 0 폴백."""
+    data = await collect_stats()
+    return StatsResponse(**data)
 
 
 @app.post("/api/events", status_code=status.HTTP_201_CREATED)
