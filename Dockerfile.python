@@ -11,7 +11,8 @@ FROM python:3.12-slim AS builder
 ENV PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     UV_LINK_MODE=copy \
-    UV_PYTHON=3.12
+    UV_PYTHON=3.12 \
+    UV_PROJECT_ENVIRONMENT=/usr/local
 
 RUN pip install --no-cache-dir uv
 
@@ -21,7 +22,10 @@ COPY pyproject.toml uv.lock ./
 # Cycle 4 V1: lock 기반 frozen install — 매 빌드 동일 의존성 버전 보장.
 # uv.lock 누락 시 즉시 빌드 실패 (silent CVE/breaking change 차단).
 # .[dev] 의존성도 lock 에 포함 — Dockerfile.test 가 runtime image 위에서 추가 install 불필요.
-RUN uv sync --frozen --all-extras --no-cache
+# UV_PROJECT_ENVIRONMENT=/usr/local 로 venv 대신 시스템 site-packages 에 install
+# (runtime stage 가 /usr/local 만 복사하므로 — cycle 6 fix).
+# --no-install-project: 본 프로젝트 자체는 wheel build 대신 직접 COPY (runtime stage).
+RUN uv sync --frozen --all-extras --no-cache --no-install-project
 
 # ---------- runtime ----------
 FROM python:3.12-slim AS runtime
